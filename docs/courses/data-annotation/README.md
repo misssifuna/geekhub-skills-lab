@@ -87,4 +87,5 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 
 ## Current learning sequence
 
-Start with [Module 01, Lesson 01: What Is Data Annotation?](module-01-introduction/lesson-01-what-is-data-annotation.md).
+1. [Module 01, Lesson 01: What Is Data Annotation?](module-01-introduction/lesson-01-what-is-data-annotation.md)
+2. [Module 01, Lesson 02: The Annotation Lifecycle](module-01-introduction/lesson-02-the-annotation-lifecycle.md)
