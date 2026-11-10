@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Award,
   BookOpen,
@@ -213,7 +213,7 @@ function App() {
   );
 }
 
-function StatCard({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail: string }) {
+function StatCard({ icon, label, value, detail }: { icon: ReactNode; label: string; value: string; detail: string }) {
   return (
     <div className="stat-card">
       <div className="stat-top"><span className="stat-icon">{icon}</span><span className="stat-label">{label}</span></div>
