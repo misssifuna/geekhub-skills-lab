@@ -90,3 +90,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 1. [Module 01, Lesson 01: What Is Data Annotation?](module-01-introduction/lesson-01-what-is-data-annotation.md)
 2. [Module 01, Lesson 02: The Annotation Lifecycle](module-01-introduction/lesson-02-the-annotation-lifecycle.md)
 3. [Module 01, Lesson 03: Data Fundamentals](module-01-introduction/lesson-03-data-fundamentals.md)
+4. [Module 01, Lesson 04: Data Preparation in Practice](module-01-introduction/lesson-04-data-preparation-in-practice.md)
