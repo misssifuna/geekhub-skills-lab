@@ -1,0 +1,90 @@
+# Professional Data Annotation & AI Data Operations
+
+**Programme:** GeekHub Skills Lab  
+**Level:** Foundational to professional  
+**Delivery:** Guided lessons, practical labs, knowledge checks, portfolio tasks and a capstone  
+**Status:** In development
+
+## Programme purpose
+
+This course develops the practical judgement and technical foundations needed to collect, prepare, annotate, validate and evaluate data used in conventional information systems and artificial intelligence. It covers human annotation workflows as well as the data work behind machine learning, natural language processing, computer vision, speech systems and generative AI.
+
+The course is designed for individual learners and eventual GeekHub Skills Lab cohorts. It is not a promise of employment or certification by an external provider.
+
+## Learning outcomes
+
+By the end of the programme, a learner should be able to:
+
+1. Explain data annotation, its purposes, limits and common workflows.
+2. Interpret an annotation brief and apply a labelling schema consistently.
+3. Prepare datasets while preserving provenance, privacy and traceability.
+4. Annotate text, images, audio and video using modality-specific conventions.
+5. Explain how labelled data supports supervised machine learning and evaluation.
+6. Describe AI data workflows including instruction data, preference comparisons, human feedback and model evaluation.
+7. Identify ambiguity, bias, leakage, class imbalance and common quality failures.
+8. Apply quality assurance methods and document disagreements.
+9. Use annotation tools and structured formats responsibly.
+10. Produce a portfolio-quality annotation project and explain its decisions.
+
+## Curriculum map
+
+| Module | Topic | Core practical output |
+|---|---|---|
+| 01 | Introduction to Data Annotation | Annotation brief and labelled mini-dataset |
+| 02 | Data Fundamentals and Preparation | Data inventory, cleaning log and schema |
+| 03 | Text Annotation and NLP | Text classification and entity-labelled samples |
+| 04 | Image Annotation and Computer Vision | Image classification and bounding-box exercise |
+| 05 | Audio and Speech Annotation | Transcription and speaker/time labels |
+| 06 | Video Annotation and Object Tracking | Frame-level event and tracking annotations |
+| 07 | AI and LLM Data Annotation | Instruction, preference and evaluation examples |
+| 08 | Data Quality, Validation and Ethics | QA report, disagreement log and risk review |
+| 09 | Annotation Tools and Professional Workflows | Tool comparison and reproducible workflow |
+| 10 | Professional Projects, Portfolio and Career Readiness | Capstone dataset, documentation and presentation |
+
+## Standard lesson format
+
+Every lesson should include:
+- **Purpose:** what the learner will be able to do.
+- **Concepts:** clear explanations and vocabulary.
+- **Worked example:** a task demonstrated step by step.
+- **Practical lab:** a task the learner completes.
+- **Quality checklist:** how to judge the work.
+- **Knowledge check:** questions that test understanding.
+- **Assignment:** an artefact suitable for a portfolio.
+- **Further reading:** authoritative documentation and relevant standards.
+
+## Assessment model
+
+Suggested course assessment, to be calibrated during pilot delivery:
+
+- Module knowledge checks: 15%
+- Practical labs and annotation exercises: 35%
+- Quality assurance and ethics assignment: 15%
+- Capstone project and presentation: 35%
+
+A learner should demonstrate both label accuracy and the ability to explain the rules used. Speed alone is not a measure of competence. Final pass thresholds and certification rules must be approved by GeekHub before cohort delivery.
+
+## Professional standards
+
+- Follow task-specific annotation guidelines; do not invent labels.
+- Preserve source data and maintain a clear audit trail.
+- Mark uncertainty or escalate ambiguity instead of guessing.
+- Never expose personal, confidential or sensitive data in public examples.
+- Do not upload client data to unapproved tools or public AI systems.
+- Separate observed evidence from inference.
+- Record schema versions and changes.
+- Treat model-generated suggestions as suggestions requiring human review.
+- Disclose limitations and conflicts of interest.
+- Respect copyright, consent, licensing and applicable privacy law.
+
+## Repository structure
+
+Course content lives under docs/courses/data-annotation/. Each module has its own folder. Assessments, synthetic practice datasets and references are maintained separately so they can later be reused by the Skills Lab platform.
+
+## Versioning and maintenance
+
+Course content is version-controlled alongside the GeekHub Skills Lab platform. Changes to a labelling schema, rubric or assessment should be reviewed and documented. Use synthetic or appropriately licensed sample data for teaching. Do not commit credentials, private learner records, client datasets or personally identifiable information.
+
+## Current learning sequence
+
+Start with [Module 01, Lesson 01: What Is Data Annotation?](module-01-introduction/lesson-01-what-is-data-annotation.md).
