@@ -187,9 +187,9 @@ Limitations:
 
 JSON represents structured objects and arrays. JSONL stores one valid JSON value per line, commonly one object per record.
 
-Example JSONL record:
+Example JSONL records (one JSON object per line):
 
-```json
+```jsonl
 {"record_id":"GH-SYN-1101","primary_intent":"ORDER_STATUS","confidence":"high","review_required":false,"schema_version":"1.0"}
 {"record_id":"GH-SYN-1102","primary_intent":"DELIVERY_PROBLEM","confidence":"high","review_required":false,"schema_version":"1.0"}
 ```
