@@ -93,3 +93,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 4. [Module 01, Lesson 04: Data Preparation in Practice](module-01-introduction/lesson-04-data-preparation-in-practice.md)
 5. [Module 01, Lesson 05: Annotation Schemas and Guidelines](module-01-introduction/lesson-05-annotation-schemas-and-guidelines.md)
 6. [Module 01, Lesson 06: Annotation Task Design and Output Formats](module-01-introduction/lesson-06-annotation-task-design-and-output-formats.md)
+7. [Module 01, Lesson 07: Annotation Execution — Evidence, Uncertainty and Escalation](module-01-introduction/lesson-07-annotation-execution-evidence-uncertainty-and-escalation.md)
