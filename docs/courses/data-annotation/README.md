@@ -94,3 +94,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 5. [Module 01, Lesson 05: Annotation Schemas and Guidelines](module-01-introduction/lesson-05-annotation-schemas-and-guidelines.md)
 6. [Module 01, Lesson 06: Annotation Task Design and Output Formats](module-01-introduction/lesson-06-annotation-task-design-and-output-formats.md)
 7. [Module 01, Lesson 07: Annotation Execution — Evidence, Uncertainty and Escalation](module-01-introduction/lesson-07-annotation-execution-evidence-uncertainty-and-escalation.md)
+8. [Module 01, Lesson 08: Annotation Quality Assurance — Accuracy, Consistency and Review](module-01-introduction/lesson-08-annotation-quality-assurance-and-review.md)
