@@ -359,7 +359,7 @@ You have completed this lesson when you can:
 
 - [W3C Web Annotation Data Model](https://www.w3.org/TR/annotation-model/) — concepts for representing annotations and their targets.
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) — context for documenting, measuring and managing AI-related risks.
-- [ISO/IEC 202кар-1:2023 — AI concepts and terminology](https://www.iso.org/standard/74296.html) — terminology for artificial intelligence systems.
+- [ISO/IEC 22989:2022 — AI concepts and terminology](https://www.iso.org/standard/74296.html) — terminology for artificial intelligence systems.
 - [JSON Schema](https://json-schema.org/) — structural validation of JSON outputs.
 
 These resources provide broader context. The approved project brief, schema and annotation guidelines remain authoritative for each annotation task.
