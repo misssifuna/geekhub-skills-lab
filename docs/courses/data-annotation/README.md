@@ -97,3 +97,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 8. [Module 01, Lesson 08: Annotation Quality Assurance — Accuracy, Consistency and Review](module-01-introduction/lesson-08-annotation-quality-assurance-and-review.md)
 9. [Module 01, Lesson 09: From Annotated Data to AI Systems — Training, Evaluation and Human Feedback](module-01-introduction/lesson-09-from-annotated-data-to-ai-training-evaluation-and-human-feedback.md)
 10. [Module 01, Lesson 10: The Integrated Annotation Project — From Brief to Quality Review](module-01-introduction/lesson-10-integrated-annotation-project-from-brief-to-quality-review.md)
+11. [Module 02, Lesson 01: Data Inventory and Dataset Profiling](module-02-data-fundamentals-and-preparation/lesson-01-data-inventory-and-dataset-profiling.md)
