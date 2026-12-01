@@ -55,4 +55,4 @@ Departmental learning paths and operational integrations follow after the core l
 
 ## Status
 
-Repository initialised. Implementation is pending the approved foundation design and environment setup.
+Foundation scaffold created on `feature/platform-foundation`. The current dashboard is a static interface preview; authentication, database connectivity, live member data, and external integrations are not yet enabled.
