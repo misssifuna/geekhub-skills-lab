@@ -189,9 +189,9 @@ The API test suite currently checks the health-controller response contract and 
 | API | https://geekhub-skills-lab.onrender.com | Render deployment |
 | API health | https://geekhub-skills-lab.onrender.com/api/health | Returns service health information |
 
-The API health endpoint confirms that the API process is reachable; it does not imply that the frontend's Supabase authentication or all learning workflows are fully integrated.
+The API health endpoint confirms that the API process is reachable; it does not imply that the frontend's Supabase authentication or all learning workflows are fully integrated. See [DEPLOYMENT.md](./DEPLOYMENT.md) for deployment configuration and troubleshooting.
 
-## Security and development practices
+## Screenshots\n\nThe [`docs/screenshots/`](./docs/screenshots/) directory is reserved for genuine application screenshots. Screenshots will be added after capture and review; none are represented by placeholders. Once added, this section will be updated with selected images and descriptive alt text.\n\n## Security and development practices
 
 - Only use a Supabase publishable key in browser-exposed `VITE_` variables.
 - Never place a Supabase service-role key, database password, or other secret in frontend code or commit it to Git.
