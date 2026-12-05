@@ -70,8 +70,8 @@ The current frontend uses the Supabase client directly for the implemented authe
 ```text
 geekhub-skills-lab/
 ├── api/
-│   ├── src/                 # NestJS application and health endpoint
-│   └── test/                # API end-to-end test foundation
+│   ├── src/                 # NestJS application, health endpoint and unit tests
+│   └── test/                # API end-to-end tests
 ├── client/
 │   ├── src/
 │   │   ├── components/      # Authentication, onboarding and admin components
@@ -179,7 +179,7 @@ Run API commands from `api/`:
 | `npm run test:e2e` | Run API end-to-end tests |
 | `npm run test:cov` | Run API tests with coverage |
 
-The existing API tests are starter smoke tests. They are not a substitute for the capstone's required meaningful coverage of critical business logic. The next test work should prioritise authentication and role boundaries, enrolment and lesson-progress rules, and trainer/learner competency-review workflows.
+The API test suite currently checks the health-controller response contract and exercises the deployed route structure (`/api` and `/api/health`). These tests protect the API foundation, but they do not yet cover the highest-risk product rules. The NestJS API does not currently implement the client-side authentication, role administration, enrolment, lesson-progress, or competency-review workflows, so those behaviours cannot honestly be claimed as API test coverage. Add focused tests when those rules are implemented in an appropriate service or backend boundary.
 
 ## Deployed services
 
@@ -211,7 +211,8 @@ The capstone repository is being prepared against the submission requirements. T
 - [ ] Resolve and verify hosted Supabase authentication on the deployed frontend.
 - [ ] Verify the required Supabase migrations and policies against the target hosted database.
 - [ ] Complete the critical learner, trainer, and administrator workflows.
-- [ ] Add meaningful unit and e2e coverage for the riskiest access-control, learning-progress, and competency-review logic.
+- [x] Add unit and e2e tests for the current API health contract and prefixed routes.
+- [ ] Add meaningful coverage for access-control, learning-progress, and competency-review rules when those workflows are implemented behind a testable application boundary.
 - [ ] Complete `DEPLOYMENT.md` with the actual deployment steps and issues encountered.
 - [ ] Complete `CONTRIBUTIONS.md` with one evidence-based entry per team member.
 
