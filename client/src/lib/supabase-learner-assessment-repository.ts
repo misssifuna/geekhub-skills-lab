@@ -175,135 +175,128 @@ export class SupabaseLearnerAssessmentRepository {
   }
 
   /**
-   * Returns an active assessment visible to the signed-in learner.
-   * Row-level security limits visibility to published pathway content.
+   * Lists only published assessments in the authenticated learner's active
+   * pathway enrolments. Assessment tables are not directly readable by learners.
    */
-  async getPublishedAssessment(
-    assessmentId: string,
-  ): Promise<(AssessmentDefinition & { currentPublishedVersionId: string }) | null> {
-    const { data, error } = await this.client
-      .from("assessments")
-      .select(
-        "id, title, description, assessment_type, status, current_published_version_id, created_at, updated_at",
-      )
-      .eq("id", assessmentId)
-      .eq("status", "ACTIVE")
-      .maybeSingle();
+  async listAvailableAssessments(): Promise<
+    Array<{
+      id: string;
+      title: string;
+      description: string | null;
+      kind: AssessmentKind;
+      versionId: string;
+      versionNumber: number;
+      instructions: string | null;
+      durationMinutes: number | null;
+      passPercentage: number | null;
+      maximumScore: number;
+    }>
+  > {
+    const { data, error } = await this.client.rpc(
+      "get_my_available_assessments",
+    );
+    if (error) fail("Could not load available assessments", error);
 
-    if (error) fail("Could not load the assessment", error);
-    if (!data) return null;
-
-    const assessment = mapAssessment(data as unknown as AssessmentRow);
-    if (!assessment.currentPublishedVersionId) return null;
-
-    return assessment as AssessmentDefinition & {
-      currentPublishedVersionId: string;
-    };
-  }
-
-  async getPublishedAssessmentVersion(
-    versionId: string,
-  ): Promise<LearnerAssessmentVersion | null> {
-    const { data, error } = await this.client
-      .from("assessment_versions")
-      .select(
-        "id, assessment_id, version_number, status, instructions, duration_minutes, pass_percentage, maximum_score",
-      )
-      .eq("id", versionId)
-      .eq("status", "PUBLISHED")
-      .maybeSingle();
-
-    if (error) fail("Could not load the published assessment version", error);
-    return data
-      ? mapVersion(data as unknown as AssessmentVersionRow)
-      : null;
+    return ((data ?? []) as Array<{
+      assessment_id: string;
+      title: string;
+      description: string | null;
+      assessment_type: "FORMAL" | "PRACTICAL";
+      assessment_version_id: string;
+      version_number: number;
+      instructions: string | null;
+      duration_minutes: number | null;
+      pass_percentage: number | string | null;
+      maximum_score: number | string;
+    }>).map((row) => ({
+      id: row.assessment_id,
+      title: row.title,
+      description: row.description,
+      kind: mapAssessmentKind(row.assessment_type),
+      versionId: row.assessment_version_id,
+      versionNumber: row.version_number,
+      instructions: row.instructions,
+      durationMinutes: row.duration_minutes,
+      passPercentage:
+        row.pass_percentage === null ? null : Number(row.pass_percentage),
+      maximumScore: Number(row.maximum_score),
+    }));
   }
 
   /**
-   * Loads learner-visible assessment content. Answer keys and marking
-   * configuration are deliberately absent from every select.
+   * Loads the full learner-safe content bundle from a security-definer RPC.
+   * No direct SELECT is attempted against assessment tables because those
+   * tables intentionally have no learner SELECT policies.
    */
   async getLearnerAssessment(
     assessmentId: string,
   ): Promise<LearnerAssessment | null> {
-    const assessment = await this.getPublishedAssessment(assessmentId);
-    if (!assessment) return null;
-
-    const version = await this.getPublishedAssessmentVersion(
-      assessment.currentPublishedVersionId,
+    const { data, error } = await this.client.rpc(
+      "get_published_assessment_for_learner",
+      { p_assessment_id: assessmentId },
     );
-    if (!version || version.assessmentId !== assessment.id) return null;
+    if (error) fail("Could not load the published assessment", error);
+    if (!data || typeof data !== "object") return null;
 
-    const questions = await this.listQuestions(version.id);
-
-    return {
-      assessment,
-      version,
-      questions,
+    const bundle = data as {
+      assessment: AssessmentRow;
+      version: AssessmentVersionRow;
+      questions: Array<
+        QuestionRow & {
+          options: QuestionOptionRow[];
+        }
+      >;
     };
-  }
+    if (!bundle.assessment || !bundle.version) return null;
 
-  async listQuestions(
-    assessmentVersionId: string,
-  ): Promise<AssessmentQuestionDefinition[]> {
-    const { data: questionRows, error: questionsError } = await this.client
-      .from("assessment_questions")
-      .select(
-        "id, assessment_version_id, question_type, prompt, points, position, is_required",
-      )
-      .eq("assessment_version_id", assessmentVersionId)
-      .order("position", { ascending: true });
+    const assessment = mapAssessment(bundle.assessment);
+    const version = mapVersion(bundle.version);
+    if (
+      assessment.id !== assessmentId ||
+      version.assessmentId !== assessment.id ||
+      version.status !== "PUBLISHED" ||
+      assessment.status !== "PUBLISHED"
+    ) {
+      return null;
+    }
 
-    if (questionsError) fail("Could not load assessment questions", questionsError);
-
-    const rows = (questionRows ?? []) as unknown as QuestionRow[];
-    if (rows.length === 0) return [];
-
-    const questionIds = rows.map((question) => question.id);
-    const { data: optionRows, error: optionsError } = await this.client
-      .from("assessment_question_options")
-      .select("id, question_id, option_text, boolean_value, position")
-      .in("question_id", questionIds)
-      .order("position", { ascending: true });
-
-    if (optionsError) fail("Could not load assessment question options", optionsError);
-
-    const optionsByQuestion = new Map<string, AssessmentQuestionOption[]>();
-    for (const option of (optionRows ?? []) as unknown as QuestionOptionRow[]) {
-      const mappedOption: AssessmentQuestionOption = {
+    const questions = (bundle.questions ?? []).map((question) => ({
+      id: question.id,
+      assessmentVersionId: question.assessment_version_id,
+      questionType: question.question_type,
+      prompt: question.prompt,
+      options: (question.options ?? []).map((option) => ({
         id: option.id,
         text: option.option_text,
         ...(typeof option.boolean_value === "boolean"
           ? { booleanValue: option.boolean_value }
           : {}),
-      };
-      const existing = optionsByQuestion.get(option.question_id) ?? [];
-      existing.push(mappedOption);
-      optionsByQuestion.set(option.question_id, existing);
-    }
-
-    return rows.map((question) => ({
-      id: question.id,
-      assessmentVersionId: question.assessment_version_id,
-      questionType: question.question_type,
-      prompt: question.prompt,
-      options: optionsByQuestion.get(question.id) ?? [],
+      })),
       points: Number(question.points),
       position: question.position,
       required: question.is_required,
     }));
+
+    return {
+      assessment: {
+        ...assessment,
+        currentPublishedVersionId: version.id,
+      },
+      version,
+      questions,
+    };
   }
 
   /**
-   * Starts a formal attempt through the database. The RPC derives auth.uid(),
-   * verifies enrolment and creates the attempt using the current published
-   * version. Practical submissions require a separate evidence-draft RPC
-   * and are intentionally not started through this first learner workflow.
+   * Starts an attempt through the database. Identity, enrolment, attempt
+   * limits and current-version selection are all enforced by the RPC.
+   * Practical evidence drafting is a separate workflow and remains disabled.
    */
   async startAttempt(assessmentId: string): Promise<AssessmentAttempt> {
-    const assessment = await this.getPublishedAssessment(assessmentId);
+    const available = await this.listAvailableAssessments();
+    const assessment = available.find((item) => item.id === assessmentId);
     if (!assessment) {
-      throw new Error("This assessment is unavailable or is not published.");
+      throw new Error("This assessment is unavailable or is not assigned to your active pathway.");
     }
     if (assessment.kind !== "FORMAL_EXAM") {
       throw new Error(
