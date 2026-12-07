@@ -22,7 +22,7 @@ import type {
   AssessmentResponseValue,
   AssessmentVersion,
   AssessmentVersionStatus,
-} from "./assessments";
+} from "./assessments.ts";
 
 type AssessmentRow = {
   id: string;
