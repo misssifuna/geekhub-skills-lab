@@ -1207,12 +1207,6 @@ function SpecialityView({
   onBack: () => void;
   isStaceyPilot: boolean;
 }) {
-  const trainingUrl =
-    "https://app.notion.com/p/Training-3932eb9d32088097875de426c60e804d";
-  const operationsUrl =
-    "https://app.notion.com/p/3932eb9d32088051aaf1ec45beba34d5";
-  const sopUrl =
-    "https://app.notion.com/p/3932eb9d3208809ca323e67038e18378";
 
   const developmentAreas = [
     {
@@ -1235,9 +1229,7 @@ function SpecialityView({
         "Data collection and analysis",
         "Reporting and insights",
       ],
-      resources: [
-        { label: "Training", url: trainingUrl },
-      ],
+      resources: [],
     },
     {
       name: "Digital Marketing",
@@ -1249,7 +1241,6 @@ function SpecialityView({
         "Social media and analytics",
       ],
       resources: [
-        { label: "Training", url: trainingUrl },
         ...(isStaceyPilot
           ? [
               {
@@ -1273,9 +1264,7 @@ function SpecialityView({
         "Documentation",
         "Professional communication",
       ],
-      resources: [
-        { label: "Training", url: trainingUrl },
-      ],
+      resources: [],
     },
     {
       name: "Business Operations",
@@ -1286,10 +1275,7 @@ function SpecialityView({
         "Process documentation",
         "Workflow improvement",
       ],
-      resources: [
-        { label: "Operations", url: operationsUrl },
-        { label: "SOP Library", url: sopUrl },
-      ],
+      resources: [],
     },
     {
       name: "Virtual Support & Administration",
@@ -1354,7 +1340,7 @@ function SpecialityView({
             </ul>
 
             <div className="course-meta">
-              <strong>Foundational resources</strong>
+              <strong>Individual assignments & speciality courses</strong>
               {area.resources.length > 0 ? (
                 <ul>
                   {area.resources.map((resource) => (
@@ -1371,7 +1357,7 @@ function SpecialityView({
                 </ul>
               ) : (
                 <p>
-                  Specialist learning materials are still being developed.
+                  No individual assignment or speciality course has been allocated yet.
                 </p>
               )}
             </div>
