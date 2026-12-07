@@ -1237,7 +1237,6 @@ function SpecialityView({
       ],
       resources: [
         { label: "Training", url: trainingUrl },
-        
       ],
     },
     {
