@@ -1067,7 +1067,10 @@ function DepartmentView({ onBack }: { onBack: () => void }) {
         "Assist with administrative workflows.",
         "Support day-to-day business operations.",
       ],
-      resources: [],
+      resources: [
+        { label: "Operations", url: operationsUrl },
+        { label: "SOP Library", url: sopUrl },
+      ],
     },
     {
       name: "Sales Support",
@@ -1283,10 +1286,7 @@ function SpecialityView({
         "Scheduling and coordination",
         "Digital tools",
       ],
-      resources: [
-        { label: "Operations", url: operationsUrl },
-        { label: "SOP Library", url: sopUrl },
-      ],
+      resources: [],
     },
   ];
 
