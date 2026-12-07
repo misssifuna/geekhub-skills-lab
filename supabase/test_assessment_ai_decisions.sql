@@ -52,7 +52,19 @@ BEGIN
 
   IF pg_catalog.has_function_privilege('anon', v_function, 'EXECUTE')
      OR pg_catalog.has_function_privilege('service_role', v_function, 'EXECUTE')
-     OR pg_catalog.has_function_privilege('PUBLIC', v_function, 'EXECUTE') THEN
+     OR EXISTS (
+       SELECT 1
+       FROM pg_catalog.pg_proc AS procedure
+       CROSS JOIN LATERAL pg_catalog.aclexplode(
+         COALESCE(
+           procedure.proacl,
+           pg_catalog.acldefault('f', procedure.proowner)
+         )
+       ) AS privilege
+       WHERE procedure.oid = v_function
+         AND privilege.grantee = 0
+         AND privilege.privilege_type = 'EXECUTE'
+     ) THEN
     RAISE EXCEPTION 'TEST FAILED: RPC execute is broader than intended';
   END IF;
 
