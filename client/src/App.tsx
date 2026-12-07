@@ -768,49 +768,6 @@ function App() {
   </section>
 )}
 
-              {activeView === "My Workspace" &&
-                session?.user.id === "d981ee16-7385-45d2-932d-21d451ed8d83" && (
-                  <section className="panel learning-panel">
-                    <div className="eyebrow">YOUR ASSIGNED WORK · PRIVATE</div>
-                    <h2>Your individual assignment</h2>
-                    <p>
-                      Your five-day baseline, individual Timwise assignment and
-                      separate GeekHub contribution are set out in your personal
-                      assignment brief. Keep the two workstreams separate and
-                      follow the approval boundaries in the brief.
-                    </p>
-                    <div className="course-meta">
-                      <strong>Assignment resources</strong>
-                      <ul>
-                        <li>
-                          <a
-                            href="https://app.notion.com/p/4062eb9d3208819694a7d23da074d742"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Open Individual Assignment — Stacey
-                          </a>
-                        </li>
-                        <li>
-                          <a
-                            href="https://trello.com/b/XmqtZH7c/geekhub-skills-lab-stacey-individual-assessment"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Open private assessment board
-                          </a>
-                        </li>
-                      </ul>
-                    </div>
-                    <p className="subheading">
-                      Notion holds the assignment brief and learning evidence;
-                      Trello tracks tasks and progress. Previously submitted
-                      work remains historical evidence and is not a new Skills
-                      Lab assessment attempt.
-                    </p>
-                  </section>
-                )}
-
               {activeView === "Admin Dashboard" && (
                 <section className="dashboard-grid">
                   <div className="panel learning-panel">
@@ -946,6 +903,7 @@ function App() {
               {activeView === "Speciality" && (
                 <SpecialityView
                   onBack={() => changeView("Learning & Competencies")}
+                  isStaceyPilot={session?.user.id === "d981ee16-7385-45d2-932d-21d451ed8d83"}
                 />
               )}
 
@@ -1242,11 +1200,15 @@ function DepartmentView({ onBack }: { onBack: () => void }) {
 }
 
 
-function SpecialityView({ onBack }: { onBack: () => void }) {
+function SpecialityView({
+  onBack,
+  isStaceyPilot,
+}: {
+  onBack: () => void;
+  isStaceyPilot: boolean;
+}) {
   const trainingUrl =
     "https://app.notion.com/p/Training-3932eb9d32088097875de426c60e804d";
-  const baselineUrl =
-    "https://app.notion.com/p/GeekHub-Skills-Lab-Five-Day-Baseline-Department-Delivery-3fe2eb9d320881229e87fde3558299a2";
   const operationsUrl =
     "https://app.notion.com/p/3932eb9d32088051aaf1ec45beba34d5";
   const sopUrl =
@@ -1275,7 +1237,7 @@ function SpecialityView({ onBack }: { onBack: () => void }) {
       ],
       resources: [
         { label: "Training", url: trainingUrl },
-        { label: "Five-Day Baseline & Department Delivery", url: baselineUrl },
+        
       ],
     },
     {
@@ -1289,7 +1251,18 @@ function SpecialityView({ onBack }: { onBack: () => void }) {
       ],
       resources: [
         { label: "Training", url: trainingUrl },
-        { label: "Five-Day Baseline & Department Delivery", url: baselineUrl },
+        ...(isStaceyPilot
+          ? [
+              {
+                label: "Stacey's Individual Assignment — Notion",
+                url: "https://app.notion.com/p/4062eb9d3208819694a7d23da074d742",
+              },
+              {
+                label: "Stacey's Private Assessment Board — Trello",
+                url: "https://trello.com/b/XmqtZH7c/geekhub-skills-lab-stacey-individual-assessment",
+              },
+            ]
+          : []),
       ],
     },
     {
