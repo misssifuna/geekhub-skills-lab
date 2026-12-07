@@ -115,17 +115,7 @@ class FakeQuery {
 
 class FakeSupabaseClient {
   constructor({ practical = false } = {}) {
-    this.tables = {
-      assessments: [
-        practical
-          ? { ...assessmentRow, assessment_type: "PRACTICAL" }
-          : assessmentRow,
-      ],
-      assessment_versions: [versionRow],
-      assessment_questions: questionRows,
-      assessment_question_options: optionRows,
-    };
-    this.selects = [];
+    this.practical = practical;
     this.rpcCalls = [];
     this.attempt = { ...attemptRow };
   }
@@ -136,6 +126,41 @@ class FakeSupabaseClient {
 
   async rpc(name, args) {
     this.rpcCalls.push({ name, args });
+
+    if (name === "get_my_available_assessments") {
+      return {
+        data: [{
+          assessment_id: "assessment-1",
+          title: assessmentRow.title,
+          description: assessmentRow.description,
+          assessment_type: this.practical ? "PRACTICAL" : "FORMAL",
+          assessment_version_id: "version-1",
+          version_number: 1,
+          instructions: versionRow.instructions,
+          duration_minutes: 30,
+          pass_percentage: "70.00",
+          maximum_score: "10.00",
+        }],
+        error: null,
+      };
+    }
+
+    if (name === "get_published_assessment_for_learner") {
+      return {
+        data: {
+          assessment: {
+            ...assessmentRow,
+            assessment_type: this.practical ? "PRACTICAL" : "FORMAL",
+          },
+          version: versionRow,
+          questions: questionRows.map((question) => ({
+            ...question,
+            options: optionRows,
+          })),
+        },
+        error: null,
+      };
+    }
 
     if (name === "start_assessment_attempt") {
       return { data: "attempt-1", error: null };
@@ -189,13 +214,10 @@ test("loads only published learner-visible assessment content", async () => {
   assert.equal(result.questions.length, 1);
   assert.equal(result.questions[0].options[0].text, "Python");
   assert.equal(
-    client.selects.some(({ columns }) => columns.includes("expected_answer")),
-    false,
+    client.rpcCalls[0].name,
+    "get_published_assessment_for_learner",
   );
-  assert.equal(
-    client.selects.some(({ columns }) => columns.includes("correct_option")),
-    false,
-  );
+  assert.equal(client.rpcCalls.length, 1);
 });
 
 test("starts an attempt through the database and retrieves its owned record", async () => {
@@ -207,7 +229,7 @@ test("starts an attempt through the database and retrieves its owned record", as
   assert.equal(attempt.id, "attempt-1");
   assert.equal(attempt.learnerId, "learner-1");
   assert.equal(attempt.status, "IN_PROGRESS");
-  assert.deepEqual(client.rpcCalls[0], {
+  assert.deepEqual(client.rpcCalls[1], {
     name: "start_assessment_attempt",
     args: { p_assessment_id: "assessment-1" },
   });
@@ -247,8 +269,8 @@ test("saves responses only through the protected RPC", async () => {
     p_response_value: "option-2",
   });
   assert.equal(
-    client.selects.some(({ table }) => table === "assessment_attempt_responses"),
-    false,
+    client.rpcCalls.some(({ name }) => name === "save_assessment_attempt_response"),
+    true,
   );
 });
 
