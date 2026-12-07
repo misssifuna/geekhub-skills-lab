@@ -6,6 +6,38 @@
 -- competencies/badges.
 -- ============================================================================
 
+-- Permit a reason on a later APPROVED decision so corrections/superseding
+-- decisions remain explainable while preserving the original approval shape.
+ALTER TABLE public.assessment_ai_approvals
+  DROP CONSTRAINT assessment_ai_approvals_decision_values;
+
+ALTER TABLE public.assessment_ai_approvals
+  ADD CONSTRAINT assessment_ai_approvals_decision_values
+  CHECK (
+    (
+      decision = 'REJECTED'
+      AND accepted_points IS NULL
+      AND accepted_qualitative_outcome IS NULL
+      AND reason IS NOT NULL
+      AND length(trim(reason)) > 0
+    )
+    OR
+    (
+      decision = 'APPROVED'
+      AND (reason IS NULL OR length(trim(reason)) > 0)
+    )
+    OR
+    (
+      decision = 'ADJUSTED'
+      AND (
+        accepted_points IS NOT NULL
+        OR accepted_qualitative_outcome IS NOT NULL
+      )
+      AND reason IS NOT NULL
+      AND length(trim(reason)) > 0
+    )
+  );
+
 CREATE OR REPLACE FUNCTION public.submit_assessment_ai_decision(
   p_evaluation_item_id uuid,
   p_decision public.assessment_ai_approval_decision,
@@ -121,13 +153,6 @@ BEGIN
         USING ERRCODE = '22023';
     END IF;
 
-    -- The table contract intentionally reserves reason for adjusted/rejected
-    -- decisions; APPROVED rows require reason IS NULL.
-    IF p_reason IS NOT NULL AND length(pg_catalog.btrim(p_reason)) > 0 THEN
-      RAISE EXCEPTION 'An approval cannot include a decision reason.'
-        USING ERRCODE = '22023';
-    END IF;
-
   ELSIF p_decision = 'ADJUSTED'::public.assessment_ai_approval_decision THEN
     IF p_reason IS NULL OR length(pg_catalog.btrim(p_reason)) = 0 THEN
       RAISE EXCEPTION 'An adjusted decision requires a reason.'
@@ -170,7 +195,6 @@ BEGIN
   END IF;
 
   IF v_previous_decisions > 0
-     AND p_decision <> 'APPROVED'::public.assessment_ai_approval_decision
      AND (p_reason IS NULL OR length(pg_catalog.btrim(p_reason)) = 0) THEN
     RAISE EXCEPTION 'A subsequent decision requires a reason.'
       USING ERRCODE = '22023';
