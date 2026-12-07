@@ -48,6 +48,12 @@ import {
   type LearningLesson,
   type LearningOverview,
 } from "./lib/learning";
+import { supabase } from "./lib/supabase";
+import { SupabaseLearnerAssessmentRepository } from "./lib/supabase-learner-assessment-repository";
+import type {
+  AssessmentQuestionDefinition,
+  AssessmentResponseValue,
+} from "./lib/assessments";
 
 type View =
   | "Admin Dashboard"
@@ -2198,6 +2204,7 @@ function AssessmentView({
 }) {
   return (
     <>
+      <FormalAssessmentPanel />
       <div className="assessment-intro panel">
         <div className="assessment-icon">
           <ClipboardCheck size={22} />
@@ -2284,6 +2291,360 @@ function AssessmentView({
         )}
       </div>
     </>
+  );
+}
+
+function FormalAssessmentPanel() {
+  const repository = useMemo(
+    () => new SupabaseLearnerAssessmentRepository(supabase),
+    [],
+  );
+  const [available, setAvailable] = useState<
+    Awaited<ReturnType<typeof repository.listAvailableAssessments>>
+  >([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [assessment, setAssessment] = useState<
+    Awaited<ReturnType<typeof repository.getLearnerAssessment>>
+  >(null);
+  const [attempt, setAttempt] = useState<
+    Awaited<ReturnType<typeof repository.getAttempt>>
+  >(null);
+  const [responses, setResponses] = useState<
+    Record<string, AssessmentResponseValue>
+  >({});
+  const [loading, setLoading] = useState(true);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void repository
+      .listAvailableAssessments()
+      .then((items) => {
+        if (!cancelled) setAvailable(items);
+      })
+      .catch((loadError: unknown) => {
+        if (!cancelled) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Could not load your formal assessments.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [repository]);
+
+  const openAttempt = async (assessmentId: string) => {
+    setWorking(true);
+    setError(null);
+    try {
+      const nextAttempt = await repository.startAttempt(assessmentId);
+      const content = await repository.getLearnerAssessment(assessmentId);
+      if (!content) {
+        throw new Error("The published assessment content is no longer available.");
+      }
+      const saved = await repository.getResponses(nextAttempt.id);
+      setSelectedId(assessmentId);
+      setAssessment(content);
+      setAttempt(nextAttempt);
+      setResponses(
+        Object.fromEntries(saved.map((item) => [item.questionId, item.response])),
+      );
+    } catch (openError) {
+      setError(
+        openError instanceof Error
+          ? openError.message
+          : "Could not start this assessment.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const updateResponse = (
+    questionId: string,
+    value: AssessmentResponseValue,
+  ) => {
+    setResponses((current) => ({ ...current, [questionId]: value }));
+  };
+
+  const saveAllResponses = async () => {
+    if (!attempt || !assessment) return;
+    const unansweredRequired = assessment.questions.filter(
+      (question) => question.required && !hasAssessmentResponse(responses[question.id]),
+    );
+    if (unansweredRequired.length > 0) {
+      throw new Error(
+        `Please answer all required questions. ${unansweredRequired.length} remain.`,
+      );
+    }
+    for (const question of assessment.questions) {
+      const response = responses[question.id];
+      if (hasAssessmentResponse(response)) {
+        await repository.saveResponse(attempt.id, question.id, response);
+      }
+    }
+  };
+
+  const saveProgress = async () => {
+    setWorking(true);
+    setError(null);
+    try {
+      await saveAllResponses();
+      setError("Your answers have been saved.");
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error ? saveError.message : "Could not save your answers.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const submitAttempt = async () => {
+    setWorking(true);
+    setError(null);
+    try {
+      await saveAllResponses();
+      const updated = await repository.submitAttempt(attempt!.id);
+      setAttempt(updated);
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "Could not submit this assessment.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <section className="panel">
+        <p>Loading your assigned formal assessments…</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="formal-assessment-panel">
+      <div className="panel assessment-intro">
+        <div className="assessment-icon">
+          <ClipboardCheck size={22} />
+        </div>
+        <div>
+          <span className="tag mandatory">FORMAL ASSESSMENTS</span>
+          <h2>Your assigned assessments</h2>
+          <p>
+            These examinations are retrieved from your active learning pathway.
+            Your attempt, saved answers and submission are recorded securely.
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <div className="panel" role="status">
+          <p>{error}</p>
+          {error === "Your answers have been saved." && (
+            <span className="tag department">SAVED</span>
+          )}
+        </div>
+      )}
+
+      {!selectedId && (
+        available.length === 0 ? (
+          <div className="panel">
+            <h3>No formal assessments are currently assigned</h3>
+            <p>
+              When a trainer publishes an assessment for one of your active
+              pathways, it will appear here.
+            </p>
+          </div>
+        ) : (
+          available.map((item) => (
+            <article className="panel question-card" key={item.id}>
+              <div className="question-top">
+                <span>{item.kind === "FORMAL_EXAM" ? "FORMAL EXAMINATION" : "PRACTICAL ASSESSMENT"}</span>
+                <span>{item.durationMinutes ? `${item.durationMinutes} minutes` : "Timed by instructions"}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.description || item.instructions || "Published assessment"}</p>
+              <button
+                className="primary-button"
+                disabled={working || item.kind !== "FORMAL_EXAM"}
+                onClick={() => void openAttempt(item.id)}
+              >
+                {item.kind === "FORMAL_EXAM" ? "Start examination" : "Practical workflow coming next"}
+                {item.kind === "FORMAL_EXAM" && <ArrowRight size={15} />}
+              </button>
+            </article>
+          ))
+        )
+      )}
+
+      {selectedId && assessment && attempt && (
+        <>
+          <div className="panel question-card">
+            <div className="question-top">
+              <span>ATTEMPT {attempt.attemptNumber}</span>
+              <span>{attempt.status.replaceAll("_", " ")}</span>
+            </div>
+            <h2>{assessment.assessment.title}</h2>
+            {assessment.version.instructions && <p>{assessment.version.instructions}</p>}
+            <p>
+              {assessment.questions.length} questions · Maximum score {assessment.version.maximumScore}
+            </p>
+          </div>
+
+          {assessment.questions.map((question, index) => (
+            <FormalAssessmentQuestion
+              key={question.id}
+              question={question}
+              index={index}
+              total={assessment.questions.length}
+              value={responses[question.id]}
+              disabled={attempt.status !== "IN_PROGRESS" || working}
+              onChange={(value) => updateResponse(question.id, value)}
+            />
+          ))}
+
+          {attempt.status === "IN_PROGRESS" ? (
+            <div className="assessment-submit">
+              <button className="secondary-button" disabled={working} onClick={() => void saveProgress()}>
+                Save answers
+              </button>
+              <button className="primary-button" disabled={working} onClick={() => void submitAttempt()}>
+                {working ? "Processing…" : "Submit examination"}
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          ) : (
+            <div className="panel">
+              <strong>Submission recorded.</strong>
+              <p>
+                Your attempt has been submitted. Any marking and result release
+                will follow the trainer review workflow.
+              </p>
+              <button
+                className="secondary-button"
+                onClick={() => {
+                  setSelectedId(null);
+                  setAssessment(null);
+                  setAttempt(null);
+                  setResponses({});
+                  setError(null);
+                }}
+              >
+                Back to assessments
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function hasAssessmentResponse(value: AssessmentResponseValue | undefined): boolean {
+  if (typeof value === "string") return value.trim().length > 0;
+  if (typeof value === "boolean") return true;
+  return Array.isArray(value) && value.length > 0;
+}
+
+function FormalAssessmentQuestion({
+  question,
+  index,
+  total,
+  value,
+  disabled,
+  onChange,
+}: {
+  question: AssessmentQuestionDefinition;
+  index: number;
+  total: number;
+  value: AssessmentResponseValue | undefined;
+  disabled: boolean;
+  onChange: (value: AssessmentResponseValue) => void;
+}) {
+  return (
+    <article className="panel question-card">
+      <div className="question-top">
+        <span>QUESTION {index + 1} OF {total}</span>
+        <span>{question.points} points{question.required ? " · Required" : " · Optional"}</span>
+      </div>
+      <h3>{question.prompt}</h3>
+      {question.questionType === "SHORT_ANSWER" ? (
+        <textarea
+          className="form-input"
+          rows={4}
+          value={typeof value === "string" ? value : ""}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="Write your answer…"
+        />
+      ) : question.questionType === "MULTIPLE_CHOICE" ? (
+        <div className="option-list">
+          {question.options.map((option) => {
+            const selected = Array.isArray(value) && value.includes(option.id);
+            return (
+              <label className={`answer-option ${selected ? "selected" : ""}`} key={option.id}>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  disabled={disabled}
+                  onChange={(event) => {
+                    const current = Array.isArray(value) ? value : [];
+                    onChange(
+                      event.target.checked
+                        ? [...current, option.id]
+                        : current.filter((id) => id !== option.id),
+                    );
+                  }}
+                />
+                <span>{option.text}</span>
+              </label>
+            );
+          })}
+        </div>
+      ) : question.questionType === "TRUE_FALSE" ? (
+        <div className="option-list">
+          {[true, false].map((choice) => (
+            <label className={`answer-option ${value === choice ? "selected" : ""}`} key={String(choice)}>
+              <input
+                type="radio"
+                name={question.id}
+                checked={value === choice}
+                disabled={disabled}
+                onChange={() => onChange(choice)}
+              />
+              <span>{choice ? "True" : "False"}</span>
+            </label>
+          ))}
+        </div>
+      ) : (
+        <div className="option-list">
+          {question.options.map((option) => (
+            <label className={`answer-option ${value === option.id ? "selected" : ""}`} key={option.id}>
+              <input
+                type="radio"
+                name={question.id}
+                checked={value === option.id}
+                disabled={disabled}
+                onChange={() => onChange(option.id)}
+              />
+              <span>{option.text}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </article>
   );
 }
 
