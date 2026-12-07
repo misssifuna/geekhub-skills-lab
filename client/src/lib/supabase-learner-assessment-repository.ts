@@ -169,9 +169,11 @@ function isResponseValue(value: unknown): value is AssessmentResponseValue {
 }
 
 export class SupabaseLearnerAssessmentRepository {
-  constructor(
-    private readonly client: SupabaseClient = supabase,
-  ) {}
+  private readonly client: SupabaseClient;
+
+  constructor(client: SupabaseClient = supabase) {
+    this.client = client;
+  }
 
   /**
    * Returns an active assessment visible to the signed-in learner.
