@@ -4,6 +4,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HealthController } from './health.controller';
 import { HuggingFaceMarkingService } from './ai-marking/huggingface-marking.service';
+import { AiMarkingWorkflowService } from './ai-marking/ai-marking-workflow.service';
+import { AiMarkingController } from './ai-marking/ai-marking.controller';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,8 +17,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'api',
     }),
   ],
-  controllers: [AppController, HealthController],
-  providers: [AppService, HuggingFaceMarkingService],
-  exports: [HuggingFaceMarkingService],
+  controllers: [AppController, HealthController, AiMarkingController],
+  providers: [AppService, HuggingFaceMarkingService, AiMarkingWorkflowService],
+  exports: [HuggingFaceMarkingService, AiMarkingWorkflowService],
 })
 export class AppModule {}
