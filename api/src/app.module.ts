@@ -3,6 +3,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HealthController } from './health.controller';
+import { HuggingFaceMarkingService } from './ai-marking/huggingface-marking.service';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,6 +16,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
   ],
   controllers: [AppController, HealthController],
-  providers: [AppService],
+  providers: [AppService, HuggingFaceMarkingService],
+  exports: [HuggingFaceMarkingService],
 })
 export class AppModule {}
