@@ -10,7 +10,6 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { supabase } from "./supabase";
 import type {
   AssessmentAttempt,
   AssessmentAttemptResponse,
@@ -171,7 +170,7 @@ function isResponseValue(value: unknown): value is AssessmentResponseValue {
 export class SupabaseLearnerAssessmentRepository {
   private readonly client: SupabaseClient;
 
-  constructor(client: SupabaseClient = supabase) {
+  constructor(client: SupabaseClient) {
     this.client = client;
   }
 
