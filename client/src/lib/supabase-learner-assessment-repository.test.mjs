@@ -300,5 +300,7 @@ test("does not start a practical attempt through the formal-only workflow", asyn
     () => repository.startAttempt("assessment-1"),
     /Practical assessments are not enabled/,
   );
-  assert.equal(client.rpcCalls.length, 0);
+  assert.deepEqual(client.rpcCalls, [
+    { name: "get_my_available_assessments", args: undefined },
+  ]);
 });
