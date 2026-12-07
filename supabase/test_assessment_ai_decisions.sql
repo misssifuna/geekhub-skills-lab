@@ -54,14 +54,14 @@ BEGIN
      OR pg_catalog.has_function_privilege('service_role', v_function, 'EXECUTE')
      OR EXISTS (
        SELECT 1
-       FROM pg_catalog.pg_proc AS procedure
+       FROM pg_catalog.pg_proc AS p
        CROSS JOIN LATERAL pg_catalog.aclexplode(
          COALESCE(
-           procedure.proacl,
-           pg_catalog.acldefault('f', procedure.proowner)
+           p.proacl,
+           pg_catalog.acldefault('f', p.proowner)
          )
        ) AS privilege
-       WHERE procedure.oid = v_function
+       WHERE p.oid = v_function
          AND privilege.grantee = 0
          AND privilege.privilege_type = 'EXECUTE'
      ) THEN
