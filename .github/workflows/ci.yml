@@ -13,6 +13,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
