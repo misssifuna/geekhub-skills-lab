@@ -16,7 +16,6 @@ import type {
   AssessmentDefinition,
   AssessmentKind,
   AssessmentQuestionDefinition,
-  AssessmentQuestionOption,
   AssessmentQuestionType,
   AssessmentResponseValue,
   AssessmentVersion,
