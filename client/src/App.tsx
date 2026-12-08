@@ -2314,7 +2314,7 @@ function FormalAssessmentPanel() {
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [aiMarkingState, setAiMarkingState] = useState<"IDLE" | "RUNNING" | "COMPLETED" | "FAILED">("IDLE");
+  const [aiMarkingState, setAiMarkingState] = useState<"IDLE" | "RUNNING" | "COMPLETED" | "NOT_REQUIRED" | "FAILED">("IDLE");
   const [aiMarkingMessage, setAiMarkingMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -2412,7 +2412,12 @@ function FormalAssessmentPanel() {
     setAiMarkingState("RUNNING");
     setAiMarkingMessage("Your submission is saved. The AI assessor is reviewing the written responses…");
     try {
-      await requestAiMarking(attemptId);
+      const result = await requestAiMarking(attemptId);
+      if (result.status === "NOT_REQUIRED") {
+        setAiMarkingState("NOT_REQUIRED");
+        setAiMarkingMessage(result.message);
+        return;
+      }
       const refreshedAttempt = await repository.getAttempt(attemptId);
       if (refreshedAttempt) setAttempt(refreshedAttempt);
       setAiMarkingState("COMPLETED");
@@ -2570,9 +2575,11 @@ function FormalAssessmentPanel() {
                       ? "AI marking in progress"
                       : aiMarkingState === "COMPLETED"
                         ? "Awaiting trainer approval"
-                        : aiMarkingState === "FAILED"
-                          ? "AI marking needs attention"
-                          : "Submission saved"}
+                        : aiMarkingState === "NOT_REQUIRED"
+                          ? "No AI marking needed"
+                          : aiMarkingState === "FAILED"
+                            ? "AI marking needs attention"
+                            : "Submission saved"}
                   </strong>
                   <p>{aiMarkingMessage}</p>
                 </div>
