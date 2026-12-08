@@ -39,6 +39,7 @@ import { useAuth } from "./contexts/AuthContext";
 import OnboardingScreen from "./components/OnboardingScreen";
 import MemberManagement from "./components/MemberManagement";
 import AssignmentManagement from "./components/AssignmentManagement";
+import AiReviewWorkspace from "./components/AiReviewWorkspace";
 import {
   completeLearningLesson,
   fetchLearningAdministrationOverview,
@@ -61,6 +62,7 @@ type View =
   | "Member Management"
   | "Assignment Management"
   | "Learning Administration"
+  | "AI Review"
   | "My Workspace"
   | "Learning & Competencies"
   | "Sales Support"
@@ -357,12 +359,26 @@ function App() {
     { label: "Member Management", icon: Users },
     { label: "My Workspace", icon: LayoutDashboard },
     { label: "Learning & Competencies", icon: BookOpen },
+    { label: "AI Review", icon: ShieldCheck },
     { label: "Feedback", icon: ClipboardCheck },
     { label: "Badges", icon: Award },
     { label: "Upwork", icon: BriefcaseBusiness },
   ];
 
-  const nav = profile?.role === "ADMIN" ? adminNav : learnerNav;
+  const trainerNav: { label: View; icon: typeof LayoutDashboard }[] = [
+    { label: "My Workspace", icon: LayoutDashboard },
+    { label: "AI Review", icon: ShieldCheck },
+    { label: "Learning & Competencies", icon: BookOpen },
+    { label: "Feedback", icon: ClipboardCheck },
+    { label: "Badges", icon: Award },
+    { label: "Upwork", icon: BriefcaseBusiness },
+  ];
+
+  const nav = profile?.role === "ADMIN"
+    ? adminNav
+    : profile?.role === "TRAINER"
+      ? trainerNav
+      : learnerNav;
 
   const openLearningLesson = async (lesson: LearningLesson) => {
     setLessonActionLoading(true);
@@ -515,7 +531,7 @@ function App() {
           </div>
         </div>
         <div className="workspace-label">
-          {profile.role === "ADMIN" ? "ADMINISTRATION" : "LEARNING WORKSPACE"}
+          {profile.role === "ADMIN" ? "ADMINISTRATION" : profile.role === "TRAINER" ? "TRAINER WORKSPACE" : "LEARNING WORKSPACE"}
         </div>
         <nav className="main-nav" aria-label="Main navigation">
           {nav.map(({ label, icon: Icon }) => (
@@ -881,6 +897,10 @@ function App() {
                     onBack={() => changeView("Admin Dashboard")}
                   />
                 )}
+
+              {activeView === "AI Review" && (profile?.role === "ADMIN" || profile?.role === "TRAINER") && (
+                <AiReviewWorkspace onBack={() => changeView(profile.role === "ADMIN" ? "Admin Dashboard" : "My Workspace")} />
+              )}
 
               {activeView === "Learning & Competencies" && (
                 <Overview
