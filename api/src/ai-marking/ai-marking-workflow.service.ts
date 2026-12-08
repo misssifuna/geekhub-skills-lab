@@ -84,6 +84,13 @@ export class AiMarkingWorkflowService {
       throw new BadRequestException('AI marking is currently limited to formal assessments. Practical and capstone work remains human-reviewed.');
     }
 
+    const questions = await this.rest<QuestionRow[]>(
+      `assessment_questions?select=id,position,question_type,marking_method,prompt,points,is_required&assessment_version_id=eq.${attempt.assessment_version_id}&question_type=eq.SHORT_ANSWER&marking_method=eq.MANUAL&order=position.asc`,
+    );
+    if (questions.length === 0) {
+      throw new BadRequestException('This assessment has no manually marked short-answer questions for AI evaluation. No AI evaluation was created.');
+    }
+
     if (attempt.status === 'SUBMITTED') {
       await this.rpc<void>('queue_assessment_attempt_for_ai_review', {
         p_attempt_id: attemptId,
@@ -91,13 +98,6 @@ export class AiMarkingWorkflowService {
       });
     } else if (attempt.status !== 'AWAITING_REVIEW') {
       throw new BadRequestException(`This attempt is currently ${attempt.status}. Only submitted or awaiting-review formal attempts can be marked.`);
-    }
-
-    const questions = await this.rest<QuestionRow[]>(
-      `assessment_questions?select=id,position,question_type,marking_method,prompt,points,is_required&assessment_version_id=eq.${attempt.assessment_version_id}&question_type=eq.SHORT_ANSWER&marking_method=eq.MANUAL&order=position.asc`,
-    );
-    if (questions.length === 0) {
-      throw new BadRequestException('This attempt has no manually marked short-answer questions for AI evaluation.');
     }
 
     const responses = await this.rest<ResponseRow[]>(
