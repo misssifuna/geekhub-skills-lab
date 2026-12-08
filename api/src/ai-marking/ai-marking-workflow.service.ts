@@ -88,7 +88,13 @@ export class AiMarkingWorkflowService {
       `assessment_questions?select=id,position,question_type,marking_method,prompt,points,is_required&assessment_version_id=eq.${attempt.assessment_version_id}&question_type=eq.SHORT_ANSWER&marking_method=eq.MANUAL&order=position.asc`,
     );
     if (questions.length === 0) {
-      throw new BadRequestException('This assessment has no manually marked short-answer questions for AI evaluation. No AI evaluation was created.');
+      return {
+        evaluationId: null,
+        status: 'NOT_REQUIRED' as const,
+        approvalRequired: false,
+        message: 'This assessment has no manually marked short-answer questions. No AI evaluation was necessary.',
+        items: [],
+      };
     }
 
     if (attempt.status === 'SUBMITTED') {
@@ -105,7 +111,7 @@ export class AiMarkingWorkflowService {
     );
     const responseByQuestion = new Map(responses.map((row) => [row.question_id, row.response_value]));
     for (const question of questions) {
-      if (!responseByQuestion.has(question.id)) {
+      if (question.is_required && !responseByQuestion.has(question.id)) {
         throw new BadRequestException(`A response is missing for required marking item ${question.position}.`);
       }
     }
