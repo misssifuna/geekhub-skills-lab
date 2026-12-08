@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import {
+  fetchPendingAiReviews,
+  submitAiReviewDecision,
+  type AiReviewItem,
+  type AiReviewDecision,
+} from "../lib/ai-review";
+
+type Props = { onBack?: () => void };
+
+function responseText(value: unknown): string {
+  if (value === null || value === undefined) return "No response recorded";
+  if (typeof value === "string") return value;
+  return JSON.stringify(value, null, 2);
+}
+
+export default function AiReviewWorkspace({ onBack }: Props) {
+  const [items, setItems] = useState<AiReviewItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, {
+    points: string;
+    reason: string;
+    feedback: string;
+  }>>({});
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setItems(await fetchPendingAiReviews());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load trainer reviews.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
+    points: String(item.proposed_points),
+    reason: "",
+    feedback: "",
+  };
+
+  const updateDraft = (item: AiReviewItem, field: "points" | "reason" | "feedback", value: string) => {
+    setDecisions((current) => ({
+      ...current,
+      [item.evaluation_item_id]: { ...draft(item), [field]: value },
+    }));
+  };
+
+  const decide = async (item: AiReviewItem, decision: AiReviewDecision) => {
+    const current = draft(item);
+    const acceptedPoints = Number(current.points);
+    if (decision === "ADJUSTED" && (!current.reason.trim() || !Number.isFinite(acceptedPoints) || acceptedPoints < 0 || acceptedPoints > Number(item.maximum_points))) {
+      setError("For an adjustment, enter a valid score within the maximum and explain why you changed the AI proposal.");
+      return;
+    }
+    if (decision === "REJECTED" && !current.reason.trim()) {
+      setError("Please explain why this AI proposal is being rejected.");
+      return;
+    }
+
+    setBusyId(item.evaluation_item_id);
+    setError(null);
+    try {
+      await submitAiReviewDecision({
+        evaluationItemId: item.evaluation_item_id,
+        decision,
+        acceptedPoints: decision === "ADJUSTED" ? acceptedPoints : null,
+        trainerFeedback: current.feedback,
+        reason: decision === "APPROVED" ? null : current.reason.trim(),
+      });
+      setItems((currentItems) => currentItems.filter((row) => row.evaluation_item_id !== item.evaluation_item_id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The decision could not be saved.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <section className="dashboard-grid">
+      <div className="panel learning-panel">
+        <div className="eyebrow">GEEKHUB SKILLS LAB · TRAINER WORKSPACE</div>
+        <h2>AI marking review</h2>
+        <p>Review each AI suggestion against the learner's actual response and the assessment rubric. Your decision is recorded for audit; this screen does not release a final learner result.</p>
+        <div className="role-indicator"><ShieldCheck size={16} /> Authorised trainer review</div>
+        {onBack && <button type="button" className="text-button" onClick={onBack}>Back to workspace</button>}
+      </div>
+
+      <div className="panel learning-panel">
+        <div className="panel-heading">
+          <div><div className="eyebrow">PENDING DECISIONS</div><h3>{items.length} question{items.length === 1 ? "" : "s"} awaiting review</h3></div>
+          <button type="button" className="secondary-button" onClick={() => void load()} disabled={loading}>
+            <RefreshCw size={15} /> Refresh
+          </button>
+        </div>
+        {loading && <p>Loading reviews you are authorised to access…</p>}
+        {error && <p role="alert" className="error-message">{error}</p>}
+        {!loading && !error && items.length === 0 && (
+          <div className="assignment-empty-state">
+            <CheckCircle2 size={30} />
+            <h3>No pending AI suggestions</h3>
+            <p>When a formal assessment with AI-marked short answers is ready for your pathway, it will appear here.</p>
+          </div>
+        )}
+      </div>
+
+      {items.map((item) => {
+        const current = draft(item);
+        const isBusy = busyId === item.evaluation_item_id;
+        return (
+          <article className="panel learning-panel" key={item.evaluation_item_id}>
+            <div className="eyebrow">{item.assessment_title} · Question {item.question_position}</div>
+            <h3>{item.learner_name}</h3>
+            <p><strong>Question</strong></p>
+            <p>{item.question_prompt}</p>
+            <div className="panel next-panel">
+              <strong>Learner's submitted response</strong>
+              <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit" }}>{responseText(item.learner_response)}</pre>
+            </div>
+            <div className="panel next-panel">
+              <div className="panel-heading">
+                <strong>AI proposal</strong>
+                <strong>{item.proposed_points} / {item.maximum_points}</strong>
+              </div>
+              <p>{item.feedback}</p>
+              {item.rationale && <p><strong>Rationale:</strong> {item.rationale}</p>}
+              {item.strengths.length > 0 && <p><strong>Strengths:</strong> {item.strengths.join(" · ")}</p>}
+              {item.improvements.length > 0 && <p><strong>Suggested improvements:</strong> {item.improvements.join(" · ")}</p>}
+            </div>
+            <div className="form-group">
+              <label htmlFor={`ai-points-${item.evaluation_item_id}`}>Accepted score (only used when adjusting)</label>
+              <input id={`ai-points-${item.evaluation_item_id}`} type="number" min="0" max={item.maximum_points} step="0.01" value={current.points} onChange={(event) => updateDraft(item, "points", event.target.value)} />
+            </div>
+            <div className="form-group">
+              <label htmlFor={`ai-feedback-${item.evaluation_item_id}`}>Trainer feedback (optional)</label>
+              <textarea id={`ai-feedback-${item.evaluation_item_id}`} rows={2} value={current.feedback} onChange={(event) => updateDraft(item, "feedback", event.target.value)} placeholder="Add guidance for the learner or record a review note" />
+            </div>
+            <div className="form-group">
+              <label htmlFor={`ai-reason-${item.evaluation_item_id}`}>Reason (required for adjust or reject)</label>
+              <textarea id={`ai-reason-${item.evaluation_item_id}`} rows={2} value={current.reason} onChange={(event) => updateDraft(item, "reason", event.target.value)} placeholder="Explain the adjustment or rejection" />
+            </div>
+            <div className="assignment-tabs">
+              <button type="button" className="primary-button" disabled={isBusy} onClick={() => void decide(item, "APPROVED")}><CheckCircle2 size={15} /> Approve AI proposal</button>
+              <button type="button" className="secondary-button" disabled={isBusy} onClick={() => void decide(item, "ADJUSTED")}><ShieldCheck size={15} /> Save adjusted score</button>
+              <button type="button" className="secondary-button" disabled={isBusy} onClick={() => void decide(item, "REJECTED")}><XCircle size={15} /> Reject proposal</button>
+            </div>
+            {isBusy && <p>Saving your decision…</p>}
+          </article>
+        );
+      })}
+    </section>
+  );
+}
