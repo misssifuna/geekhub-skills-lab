@@ -31,4 +31,4 @@ AI output remains a proposal. It does not approve marks, write final assessment 
 
 ## Current integration boundary
 
-The server endpoint and database workflow are implemented. The learner submission UI still needs to call this endpoint and display the resulting pending-review state. Production execution also requires the server secrets above to be configured in the API host. No existing learner results or feedback are modified by this workflow.
+The learner formal-assessment screen now calls this endpoint after a successful submission, displays the marking state, and offers a retry when the API/provider fails. The API uses the published assessment-version instructions and saved per-question marking criteria when available; it rejects a rubric whose criterion maximums do not match the question score. Production execution still requires the server secrets above and the client's `VITE_API_URL` to be configured. No existing learner results or feedback are modified by this workflow.
