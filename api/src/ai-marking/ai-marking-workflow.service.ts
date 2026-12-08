@@ -41,6 +41,18 @@ interface ResponseRow {
   response_value: unknown;
 }
 
+interface AssessmentVersionRow {
+  id: string;
+  instructions: string | null;
+}
+
+interface MarkingCriterionRow {
+  id: string;
+  position: number;
+  description: string;
+  maximum_points: number | string;
+}
+
 @Injectable()
 export class AiMarkingWorkflowService {
   private readonly logger = new Logger(AiMarkingWorkflowService.name);
@@ -83,6 +95,12 @@ export class AiMarkingWorkflowService {
     if (assessment.assessment_type !== 'FORMAL') {
       throw new BadRequestException('AI marking is currently limited to formal assessments. Practical and capstone work remains human-reviewed.');
     }
+
+    const versions = await this.rest<AssessmentVersionRow[]>(
+      `assessment_versions?select=id,instructions&id=eq.${attempt.assessment_version_id}&limit=1`,
+    );
+    const assessmentVersion = versions[0];
+    if (!assessmentVersion) throw new NotFoundException('The published assessment version could not be found.');
 
     const questions = await this.rest<QuestionRow[]>(
       `assessment_questions?select=id,position,question_type,marking_method,prompt,points,is_required&assessment_version_id=eq.${attempt.assessment_version_id}&question_type=eq.SHORT_ANSWER&marking_method=eq.MANUAL&order=position.asc`,
@@ -137,11 +155,35 @@ export class AiMarkingWorkflowService {
         const learnerResponse = typeof rawResponse === 'string'
           ? rawResponse
           : JSON.stringify(rawResponse ?? '');
+        const criteria = await this.rest<MarkingCriterionRow[]>(
+          `assessment_question_marking_criteria?select=id,position,description,maximum_points&question_id=eq.${question.id}&order=position.asc`,
+        );
+        const criterionMaximum = criteria.reduce(
+          (total, criterion) => total + Number(criterion.maximum_points),
+          0,
+        );
+        if (
+          criteria.length > 0 &&
+          Math.abs(criterionMaximum - Number(question.points)) > 0.01
+        ) {
+          throw new BadRequestException(
+            `The marking rubric for question ${question.position} does not match its maximum score. Please ask a trainer to correct the rubric.`,
+          );
+        }
+
         const marking = await this.markingService.mark({
-          assessmentInstructions: assessment.description ?? assessment.title,
+          assessmentInstructions: [
+            assessment.description,
+            assessmentVersion.instructions,
+          ].filter((part): part is string => Boolean(part?.trim())).join('\n\n') || assessment.title,
           question: question.prompt,
           learnerResponse,
           maximumPoints: Number(question.points),
+          criteria: criteria.map((criterion) => ({
+            id: criterion.id,
+            description: criterion.description,
+            maximumPoints: Number(criterion.maximum_points),
+          })),
         });
 
         const itemId = await this.rpc<string>('add_assessment_ai_evaluation_item', {
