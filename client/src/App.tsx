@@ -49,6 +49,7 @@ import {
   type LearningOverview,
 } from "./lib/learning";
 import { supabase } from "./lib/supabase";
+import { requestAiMarking } from "./lib/ai-marking";
 import { SupabaseLearnerAssessmentRepository } from "./lib/supabase-learner-assessment-repository";
 import type {
   AssessmentQuestionDefinition,
@@ -2313,6 +2314,8 @@ function FormalAssessmentPanel() {
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiMarkingState, setAiMarkingState] = useState<"IDLE" | "RUNNING" | "COMPLETED" | "FAILED">("IDLE");
+  const [aiMarkingMessage, setAiMarkingMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -2405,13 +2408,37 @@ function FormalAssessmentPanel() {
     }
   };
 
+  const runAiMarking = async (attemptId: string) => {
+    setAiMarkingState("RUNNING");
+    setAiMarkingMessage("Your submission is saved. The AI assessor is reviewing the written responses…");
+    try {
+      await requestAiMarking(attemptId);
+      const refreshedAttempt = await repository.getAttempt(attemptId);
+      if (refreshedAttempt) setAttempt(refreshedAttempt);
+      setAiMarkingState("COMPLETED");
+      setAiMarkingMessage("AI marking suggestions are ready. Your trainer must review and approve them before a result can be released.");
+    } catch (markingError) {
+      const refreshedAttempt = await repository.getAttempt(attemptId).catch(() => null);
+      if (refreshedAttempt) setAttempt(refreshedAttempt);
+      setAiMarkingState("FAILED");
+      setAiMarkingMessage(
+        markingError instanceof Error
+          ? markingError.message
+          : "AI marking could not be completed. Your submission is safe; you can retry.",
+      );
+    }
+  };
+
   const submitAttempt = async () => {
     setWorking(true);
     setError(null);
+    setAiMarkingState("IDLE");
+    setAiMarkingMessage(null);
     try {
       await saveAllResponses();
       const updated = await repository.submitAttempt(attempt!.id);
       setAttempt(updated);
+      await runAiMarking(updated.id);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -2421,6 +2448,13 @@ function FormalAssessmentPanel() {
     } finally {
       setWorking(false);
     }
+  };
+
+  const retryAiMarking = async () => {
+    if (!attempt) return;
+    setWorking(true);
+    await runAiMarking(attempt.id);
+    setWorking(false);
   };
 
   if (loading) {
@@ -2527,9 +2561,27 @@ function FormalAssessmentPanel() {
             <div className="panel">
               <strong>Submission recorded.</strong>
               <p>
-                Your attempt has been submitted. Any marking and result release
-                will follow the trainer review workflow.
+                Your answers have been submitted securely. AI suggestions are not final grades; a trainer must approve them before your result is released.
               </p>
+              {aiMarkingMessage && (
+                <div className="explanation" role="status" aria-live="polite">
+                  <strong>
+                    {aiMarkingState === "RUNNING"
+                      ? "AI marking in progress"
+                      : aiMarkingState === "COMPLETED"
+                        ? "Awaiting trainer approval"
+                        : aiMarkingState === "FAILED"
+                          ? "AI marking needs attention"
+                          : "Submission saved"}
+                  </strong>
+                  <p>{aiMarkingMessage}</p>
+                </div>
+              )}
+              {aiMarkingState === "FAILED" && (
+                <button className="secondary-button" disabled={working} onClick={() => void retryAiMarking()}>
+                  {working ? "Retrying…" : "Retry AI marking"}
+                </button>
+              )}
               <button
                 className="secondary-button"
                 onClick={() => {
@@ -2538,6 +2590,8 @@ function FormalAssessmentPanel() {
                   setAttempt(null);
                   setResponses({});
                   setError(null);
+                  setAiMarkingState("IDLE");
+                  setAiMarkingMessage(null);
                 }}
               >
                 Back to assessments
