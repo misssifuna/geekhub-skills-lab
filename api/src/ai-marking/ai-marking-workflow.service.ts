@@ -70,7 +70,7 @@ export class AiMarkingWorkflowService {
     if (!user.id) throw new UnauthorizedException('The learner session is invalid.');
 
     const attemptRows = await this.rest<AttemptRow[]>(
-      `assessment_attempts?select=id,learner_id,assessment_id,assessment_version_id,status,assessment_type&id=eq.${attemptId}&learner_id=eq.${user.id}&limit=1`,
+      `assessment_attempts?select=id,learner_id,assessment_id,assessment_version_id,status&id=eq.${attemptId}&learner_id=eq.${user.id}&limit=1`,
     );
     const attempt = attemptRows[0];
     if (!attempt) throw new NotFoundException('Assessment attempt not found.');
@@ -97,15 +97,6 @@ export class AiMarkingWorkflowService {
       };
     }
 
-    if (attempt.status === 'SUBMITTED') {
-      await this.rpc<void>('queue_assessment_attempt_for_ai_review', {
-        p_attempt_id: attemptId,
-        p_actor_id: AI_ASSESSOR_ID,
-      });
-    } else if (attempt.status !== 'AWAITING_REVIEW') {
-      throw new BadRequestException(`This attempt is currently ${attempt.status}. Only submitted or awaiting-review formal attempts can be marked.`);
-    }
-
     const responses = await this.rest<ResponseRow[]>(
       `assessment_attempt_responses?select=question_id,response_value&attempt_id=eq.${attemptId}&assessment_version_id=eq.${attempt.assessment_version_id}`,
     );
@@ -114,6 +105,15 @@ export class AiMarkingWorkflowService {
       if (question.is_required && !responseByQuestion.has(question.id)) {
         throw new BadRequestException(`A response is missing for required marking item ${question.position}.`);
       }
+    }
+
+    if (attempt.status === 'SUBMITTED') {
+      await this.rpc<void>('queue_assessment_attempt_for_ai_review', {
+        p_attempt_id: attemptId,
+        p_actor_id: AI_ASSESSOR_ID,
+      });
+    } else if (attempt.status !== 'AWAITING_REVIEW') {
+      throw new BadRequestException(`This attempt is currently ${attempt.status}. Only submitted or awaiting-review formal attempts can be marked.`);
     }
 
     const evaluationId = await this.rpc<string>('create_assessment_ai_evaluation', {
