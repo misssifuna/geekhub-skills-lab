@@ -1,20 +1,28 @@
 import { supabase } from "./supabase";
 
-export type AiMarkingSubmissionResult = {
-  evaluationId: string;
-  status: "COMPLETED";
-  approvalRequired: true;
-  message: string;
-  items: Array<{
-    questionId: string;
-    itemId: string;
-    points: number;
-    feedback: string;
-    rationale: string;
-    strengths: string[];
-    improvements: string[];
-  }>;
-};
+export type AiMarkingSubmissionResult =
+  | {
+      evaluationId: string;
+      status: "COMPLETED";
+      approvalRequired: true;
+      message: string;
+      items: Array<{
+        questionId: string;
+        itemId: string;
+        points: number;
+        feedback: string;
+        rationale: string;
+        strengths: string[];
+        improvements: string[];
+      }>;
+    }
+  | {
+      evaluationId: null;
+      status: "NOT_REQUIRED";
+      approvalRequired: false;
+      message: string;
+      items: [];
+    };
 
 export async function requestAiMarking(
   attemptId: string,
@@ -57,15 +65,25 @@ export async function requestAiMarking(
     );
   }
 
-  if (
-    !payload ||
-    typeof payload !== "object" ||
-    !("evaluationId" in payload) ||
-    !("approvalRequired" in payload) ||
-    (payload as { approvalRequired?: unknown }).approvalRequired !== true
-  ) {
+  if (!payload || typeof payload !== "object" || !("status" in payload)) {
     throw new Error("The marking service returned an unexpected response. Your submission remains saved.");
   }
 
-  return payload as AiMarkingSubmissionResult;
+  const result = payload as Record<string, unknown>;
+  if (
+    result.status === "COMPLETED" &&
+    typeof result.evaluationId === "string" &&
+    result.approvalRequired === true
+  ) {
+    return payload as AiMarkingSubmissionResult;
+  }
+  if (
+    result.status === "NOT_REQUIRED" &&
+    result.evaluationId === null &&
+    result.approvalRequired === false
+  ) {
+    return payload as AiMarkingSubmissionResult;
+  }
+
+  throw new Error("The marking service returned an unexpected response. Your submission remains saved.");
 }
