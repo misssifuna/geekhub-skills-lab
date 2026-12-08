@@ -1,25 +1,34 @@
-# AI marking provider configuration
+# AI marking provider and workflow
 
-The API now contains a server-side Hugging Face marking adapter.
+The API contains a server-side Hugging Face marking adapter and an authenticated formal-assessment marking endpoint.
 
 ## Environment
 
 Set these variables in the API runtime (Render for production):
 
+- `SUPABASE_URL`: project URL.
+- `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`): used only to validate the learner's Supabase access token.
+- `SUPABASE_SERVICE_ROLE_KEY`: server-side key used by the API to read submitted work and call protected assessment RPCs.
 - `HF_TOKEN`: Hugging Face access token with permission to use the selected inference model.
-- `HF_MODEL`: the exact model identifier supported by the Hugging Face Inference Providers account.
+- `HF_MODEL`: exact model identifier supported by the Hugging Face Inference Providers account.
 - `HF_INFERENCE_URL` (optional): defaults to `https://router.huggingface.co/v1/chat/completions`.
 
-Never put the token in Vite/client environment variables, source control, learner-visible settings, or request bodies. Use a Render secret for production.
+Never put service-role or Hugging Face tokens in Vite/client variables, source control, learner-visible settings, or request bodies. Use Render secrets for production.
 
-## Adapter contract
+## Endpoint
 
-`HuggingFaceMarkingService.mark()` accepts assessment instructions, one question, the learner's response, a maximum score and optional marking criteria. It requests JSON-only feedback and validates the provider response, including the score range, before returning it.
+`POST /api/ai-marking/attempts/:attemptId/mark`
 
-The adapter has a 60-second request timeout and returns a server error if the provider is unavailable, returns malformed output, or gives an invalid score. It does not write assessment records or publish results.
+Requires the learner's Supabase access token in the Authorization Bearer header. The API validates the token with Supabase Auth and confirms that the attempt belongs to that learner before using its server-side credentials.
 
-## Workflow integration status
+The workflow currently supports submitted **FORMAL** attempts containing manually marked short-answer questions. It queues eligible submitted attempts into the existing `AWAITING_REVIEW` state using the dedicated non-login AI assessor identity, creates an AI evaluation, obtains proposed marks and feedback from Hugging Face, records each proposal, and completes the evaluation.
 
-This is the provider layer only; it is not yet exposed as a learner endpoint. The database's existing AI evaluation RPCs deliberately require a verified trainer identity and pathway-review permission, even when invoked with the service role. The learner-facing endpoint must therefore be connected to a trusted, authorised assessment workflow rather than accepting a learner-supplied actor ID or bypassing those checks.
+AI output remains a proposal. It does not approve marks, write final assessment results, award competencies, or release learner results. An authorised human trainer must use the existing approval workflow. Practical assessments and capstone projects remain on the human-review path.
 
-Capstone work must remain on the human-assessment path. No existing learner results or feedback are modified by this provider adapter.
+## Provider contract
+
+`HuggingFaceMarkingService.mark()` accepts assessment instructions, one question, the learner's response, a maximum score and optional marking criteria. It requests JSON-only feedback and validates the provider response and score range before returning it. The adapter has a 60-second timeout.
+
+## Current integration boundary
+
+The server endpoint and database workflow are implemented. The learner submission UI still needs to call this endpoint and display the resulting pending-review state. Production execution also requires the server secrets above to be configured in the API host. No existing learner results or feedback are modified by this workflow.
