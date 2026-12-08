@@ -17,7 +17,6 @@ interface AttemptRow {
   assessment_id: string;
   assessment_version_id: string;
   status: string;
-  assessment_type: string;
 }
 
 interface AssessmentRow {
@@ -76,18 +75,23 @@ export class AiMarkingWorkflowService {
     const attempt = attemptRows[0];
     if (!attempt) throw new NotFoundException('Assessment attempt not found.');
 
-    if (attempt.assessment_type !== 'FORMAL') {
-      throw new BadRequestException('AI marking is currently limited to formal assessments. Practical and capstone work remains human-reviewed.');
-    }
-    if (attempt.status !== 'AWAITING_REVIEW') {
-      throw new BadRequestException(`This attempt is currently ${attempt.status}. AI marking starts only after it enters AWAITING_REVIEW.`);
-    }
-
     const assessments = await this.rest<AssessmentRow[]>(
       `assessments?select=id,title,description,assessment_type&id=eq.${attempt.assessment_id}&limit=1`,
     );
     const assessment = assessments[0];
     if (!assessment) throw new NotFoundException('Assessment details not found.');
+    if (assessment.assessment_type !== 'FORMAL') {
+      throw new BadRequestException('AI marking is currently limited to formal assessments. Practical and capstone work remains human-reviewed.');
+    }
+
+    if (attempt.status === 'SUBMITTED') {
+      await this.rpc<void>('queue_assessment_attempt_for_ai_review', {
+        p_attempt_id: attemptId,
+        p_actor_id: AI_ASSESSOR_ID,
+      });
+    } else if (attempt.status !== 'AWAITING_REVIEW') {
+      throw new BadRequestException(`This attempt is currently ${attempt.status}. Only submitted or awaiting-review formal attempts can be marked.`);
+    }
 
     const questions = await this.rest<QuestionRow[]>(
       `assessment_questions?select=id,position,question_type,marking_method,prompt,points,is_required&assessment_version_id=eq.${attempt.assessment_version_id}&question_type=eq.SHORT_ANSWER&marking_method=eq.MANUAL&order=position.asc`,
