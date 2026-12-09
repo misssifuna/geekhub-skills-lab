@@ -18,7 +18,7 @@ function responseText(value: unknown): string {
 export default function AiReviewWorkspace({ onBack }: Props) {
   const [items, setItems] = useState<AiReviewItem[]>([]);\n  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);\n  const [finalisingId, setFinalisingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);\n  const [success, setSuccess] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);\n  const [replacementScores, setReplacementScores] = useState<Record<string, string>>({});
   const [decisions, setDecisions] = useState<Record<string, {
     points: string;
@@ -40,7 +40,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const finalise = async (item: AiReviewReadyItem) => {\n    setFinalisingId(item.attempt_id);\n    setError(null);\n    try {\n      const result = await finaliseAiReview(item.attempt_id);\n      setReadyItems((current) => current.filter((row) => row.attempt_id !== item.attempt_id));\n      setError(null);\n      window.alert(`Review finalised: ${result.totalPoints} / ${result.maximumPoints} (${result.percentage}%). Learner result remains unreleased.`);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Could not finalise this review.");\n    } finally {\n      setFinalisingId(null);\n    }\n  };\n\n  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
+  const finalise = async (item: AiReviewReadyItem) => {\n    setFinalisingId(item.attempt_id);\n    setError(null);\n    try {\n      const result = await finaliseAiReview(item.attempt_id);\n      setReadyItems((current) => current.filter((row) => row.attempt_id !== item.attempt_id));\n      setSuccess(`Review finalised: ${result.totalPoints} / ${result.maximumPoints} (${result.percentage}%). The learner result remains unreleased.`);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Could not finalise this review.");\n    } finally {\n      setFinalisingId(null);\n    }\n  };\n\n  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
     points: String(item.proposed_points),
     reason: "",
     feedback: "",
@@ -101,8 +101,8 @@ export default function AiReviewWorkspace({ onBack }: Props) {
           </button>
         </div>
         {loading && <p>Loading reviews you are authorised to access…</p>}
-        {error && <p role="alert" className="error-message">{error}</p>}
-        {!loading && !error && items.length === 0 && (
+        {error && <p role="alert" className="error-message">{error}</p>}\n        {success && <p role="status">{success}</p>}
+        {!loading && !error && items.length === 0 && readyItems.length === 0 && (
           <div className="assignment-empty-state">
             <CheckCircle2 size={30} />
             <h3>No pending AI suggestions</h3>
