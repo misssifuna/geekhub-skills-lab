@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 import {
   fetchPendingAiReviews,
+  fetchAiReviewsReadyToFinalise,
   submitAiReviewDecision,
+  finaliseAiReview,
   type AiReviewItem,
+  type AiReviewReadyItem,
   type AiReviewDecision,
 } from "../lib/ai-review";
 
@@ -16,10 +19,14 @@ function responseText(value: unknown): string {
 }
 
 export default function AiReviewWorkspace({ onBack }: Props) {
-  const [items, setItems] = useState<AiReviewItem[]>([]);\n  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);\n  const [finalisingId, setFinalisingId] = useState<string | null>(null);
+  const [items, setItems] = useState<AiReviewItem[]>([]);
+  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);\n  const [success, setSuccess] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);\n  const [replacementScores, setReplacementScores] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [finalisingId, setFinalisingId] = useState<string | null>(null);
+  const [replacementScores, setReplacementScores] = useState<Record<string, string>>({});
   const [decisions, setDecisions] = useState<Record<string, {
     points: string;
     reason: string;
@@ -30,7 +37,12 @@ export default function AiReviewWorkspace({ onBack }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [pending, ready] = await Promise.all([fetchPendingAiReviews(), fetchAiReviewsReadyToFinalise()]);\n      setItems(pending);\n      setReadyItems(ready);
+      const [pending, ready] = await Promise.all([
+        fetchPendingAiReviews(),
+        fetchAiReviewsReadyToFinalise(),
+      ]);
+      setItems(pending);
+      setReadyItems(ready);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load trainer reviews.");
     } finally {
@@ -40,13 +52,13 @@ export default function AiReviewWorkspace({ onBack }: Props) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const finalise = async (item: AiReviewReadyItem) => {\n    setFinalisingId(item.attempt_id);\n    setError(null);\n    try {\n      const result = await finaliseAiReview(item.attempt_id);\n      setReadyItems((current) => current.filter((row) => row.attempt_id !== item.attempt_id));\n      setSuccess(`Review finalised: ${result.totalPoints} / ${result.maximumPoints} (${result.percentage}%). The learner result remains unreleased.`);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Could not finalise this review.");\n    } finally {\n      setFinalisingId(null);\n    }\n  };\n\n  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
+  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
     points: String(item.proposed_points),
     reason: "",
     feedback: "",
   };
 
-  const updateDraft = (item: AiReviewItem, field: "points" | "reason" | "feedback", value: string) => {
+  const updateDraft = (item: AiReviewItem, field: "points" | "reason" | "feedback, value: string) => {
     setDecisions((current) => ({
       ...current,
       [item.evaluation_item_id]: { ...draft(item), [field]: value },
@@ -56,30 +68,48 @@ export default function AiReviewWorkspace({ onBack }: Props) {
   const decide = async (item: AiReviewItem, decision: AiReviewDecision) => {
     const current = draft(item);
     const acceptedPoints = Number(current.points);
+    const replacementPoints = Number(replacementScores[item.evaluation_item_id] ?? "");
     if (decision === "ADJUSTED" && (!current.reason.trim() || !Number.isFinite(acceptedPoints) || acceptedPoints < 0 || acceptedPoints > Number(item.maximum_points))) {
       setError("For an adjustment, enter a valid score within the maximum and explain why you changed the AI proposal.");
       return;
     }
-    if (decision === "REJECTED" && !current.reason.trim()) {
-      setError("Please explain why this AI proposal is being rejected.");
+    if (decision === "REJECTED" && (!current.reason.trim() || !Number.isFinite(replacementPoints) || replacementPoints < 0 || replacementPoints > Number(item.maximum_points))) {
+      setError("To reject the proposal, enter a replacement score within the maximum and explain why.");
       return;
     }
 
     setBusyId(item.evaluation_item_id);
     setError(null);
+    setSuccess(null);
     try {
       await submitAiReviewDecision({
         evaluationItemId: item.evaluation_item_id,
         decision,
-        acceptedPoints: decision === "ADJUSTED" ? acceptedPoints : null,\n        replacementPoints: decision === "REJECTED" ? replacementPoints : null,
+        acceptedPoints: decision === "ADJUSTED" ? acceptedPoints : null,
+        replacementPoints: decision === "REJECTED" ? replacementPoints : null,
         trainerFeedback: current.feedback,
         reason: decision === "APPROVED" ? null : current.reason.trim(),
       });
-      setItems((currentItems) => currentItems.filter((row) => row.evaluation_item_id !== item.evaluation_item_id));
+      await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "The decision could not be saved.");
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const finalise = async (item: AiReviewReadyItem) => {
+    setFinalisingId(item.attempt_id);
+    setError(null);
+    setSuccess(null);
+    try {
+      const result = await finaliseAiReview(item.attempt_id);
+      setSuccess(`Review finalised: ${result.totalPoints} / ${result.maximumPoints} (${result.percentage}%). The learner result remains unreleased.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not finalise this review.");
+    } finally {
+      setFinalisingId(null);
     }
   };
 
@@ -101,7 +131,8 @@ export default function AiReviewWorkspace({ onBack }: Props) {
           </button>
         </div>
         {loading && <p>Loading reviews you are authorised to access…</p>}
-        {error && <p role="alert" className="error-message">{error}</p>}\n        {success && <p role="status">{success}</p>}
+        {error && <p role="alert" className="error-message">{error}</p>}
+        {success && <p role="status">{success}</p>}
         {!loading && !error && items.length === 0 && readyItems.length === 0 && (
           <div className="assignment-empty-state">
             <CheckCircle2 size={30} />
@@ -155,6 +186,10 @@ export default function AiReviewWorkspace({ onBack }: Props) {
             <div className="form-group">
               <label htmlFor={`ai-points-${item.evaluation_item_id}`}>Accepted score (only used when adjusting)</label>
               <input id={`ai-points-${item.evaluation_item_id}`} type="number" min="0" max={item.maximum_points} step="0.01" value={current.points} onChange={(event) => updateDraft(item, "points", event.target.value)} />
+            </div>
+            <div className="form-group">
+              <label htmlFor={`ai-replacement-${item.evaluation_item_id}`}>Replacement score (required when rejecting)</label>
+              <input id={`ai-replacement-${item.evaluation_item_id}`} type="number" min="0" max={item.maximum_points} step="0.01" value={replacementScores[item.evaluation_item_id] ?? ""} onChange={(event) => setReplacementScores((currentScores) => ({ ...currentScores, [item.evaluation_item_id]: event.target.value }))} />
             </div>
             <div className="form-group">
               <label htmlFor={`ai-feedback-${item.evaluation_item_id}`}>Trainer feedback (optional)</label>
