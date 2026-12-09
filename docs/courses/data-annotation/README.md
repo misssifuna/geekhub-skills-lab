@@ -112,3 +112,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 23. [Module 03, Lesson 07: Text Relationships and Dependency Annotation](module-03-text-annotation-and-nlp/lesson-07-text-relationships-and-dependency-annotation.md)
 24. [Module 03, Lesson 08: Coreference Resolution and Discourse Relationships](module-03-text-annotation-and-nlp/lesson-08-coreference-resolution-and-discourse-relationships.md)
 25. [Module 03, Lesson 09: Text Summarisation and Key Information Annotation](module-03-text-annotation-and-nlp/lesson-09-text-summarisation-and-key-information-annotation.md)
+26. [Module 03, Lesson 10: Question Answering and Reading Comprehension Annotation](module-03-text-annotation-and-nlp/lesson-10-question-answering-and-reading-comprehension-annotation.md)
