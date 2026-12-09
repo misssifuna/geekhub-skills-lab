@@ -126,3 +126,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 36. [Module 04, Lesson 10: Integrated Computer Vision Annotation Project](module-04-image-annotation-and-computer-vision/lesson-10-integrated-computer-vision-annotation-project.md)
 37. [Module 05, Lesson 01: Audio Data and Speech Annotation Fundamentals](module-05-audio-and-speech-annotation/lesson-01-audio-data-and-speech-annotation-fundamentals.md)
 38. [Module 05, Lesson 02: Audio Transcription and Verbatim Annotation](module-05-audio-and-speech-annotation/lesson-02-audio-transcription-and-verbatim-annotation.md)
+39. [Module 05, Lesson 04: Speaker Diarization and Speaker Identification](module-05-audio-and-speech-annotation/lesson-04-speaker-diarization-and-speaker-identification.md)
