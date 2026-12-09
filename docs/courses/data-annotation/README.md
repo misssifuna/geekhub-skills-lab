@@ -138,3 +138,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 48. [Module 06, Lesson 02: Video Frame Annotation and Object Detection](module-06-video-annotation-and-object-tracking/lesson-02-video-frame-annotation-and-object-detection.md)
 49. [Module 06, Lesson 03: Video Object Tracking and Track Identity Management](module-06-video-annotation-and-object-tracking/lesson-03-video-object-tracking-and-track-identity-management.md)
 50. [Module 06, Lesson 04: Temporal Segmentation and Action Annotation](module-06-video-annotation-and-object-tracking/lesson-04-temporal-segmentation-and-action-annotation.md)
+51. [Module 06, Lesson 05: Object Interactions, Events and Scene Relationships](module-06-video-annotation-and-object-tracking/lesson-05-object-interactions-events-and-scene-relationships.md)
