@@ -148,3 +148,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 58. [Module 07, Lesson 02: Prompt and Instruction Annotation](module-07-ai-and-llm-data-annotation/lesson-02-prompt-and-instruction-annotation.md)
 59. [Module 07, Lesson 03: Instruction Following and Constraint Annotation](module-07-ai-and-llm-data-annotation/lesson-03-instruction-following-and-constraint-annotation.md)
 60. [Module 07, Lesson 04: Response Quality Evaluation](module-07-ai-and-llm-data-annotation/lesson-04-response-quality-evaluation.md)
+61. [Module 07, Lesson 05: Preference Ranking and Pairwise Comparison](module-07-ai-and-llm-data-annotation/lesson-05-preference-ranking-and-pairwise-comparison.md)
