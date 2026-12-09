@@ -132,3 +132,43 @@ export async function releaseFormalAssessmentResult(attemptId: string): Promise<
     releasedAt: string;
   };
 }
+
+
+/**
+ * Publish only the dedicated QA assessment through the authenticated,
+ * database-validated publication RPC. No service-role credentials are used.
+ */
+export async function publishQaAssessmentVersion(): Promise<void> {
+  const { data: assessment, error: assessmentError } = await supabase
+    .from("assessments")
+    .select("id, title, status, current_published_version_id")
+    .eq("slug", "qa-ai-marking-formal-test")
+    .maybeSingle();
+
+  if (assessmentError) throw new Error(`Could not find the QA assessment: ${assessmentError.message}`);
+  if (!assessment) throw new Error("The dedicated QA assessment was not found.");
+  if (assessment.title !== "QA — Formal Assessment and AI Marking Test") {
+    throw new Error("The QA assessment identity did not match the expected title.");
+  }
+  if (assessment.status !== "DRAFT" || assessment.current_published_version_id) {
+    throw new Error("The QA assessment is not in an unpublished draft state.");
+  }
+
+  const { data: versions, error: versionError } = await supabase
+    .from("assessment_versions")
+    .select("id, version_number, status")
+    .eq("assessment_id", assessment.id)
+    .eq("status", "DRAFT")
+    .order("version_number", { ascending: false })
+    .limit(2);
+
+  if (versionError) throw new Error(`Could not load the QA draft version: ${versionError.message}`);
+  if (!versions || versions.length !== 1) {
+    throw new Error("Expected exactly one draft version for the QA assessment.");
+  }
+
+  const { error: publishError } = await supabase.rpc("publish_assessment_version", {
+    p_version_id: versions[0].id,
+  });
+  if (publishError) throw new Error(`Assessment publication failed: ${publishError.message}`);
+}
