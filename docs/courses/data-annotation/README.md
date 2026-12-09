@@ -100,3 +100,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 11. [Module 02, Lesson 01: Data Inventory and Dataset Profiling](module-02-data-fundamentals-and-preparation/lesson-01-data-inventory-and-dataset-profiling.md)
 12. [Module 02, Lesson 02: Data Quality Rules and Validation Design](module-02-data-fundamentals-and-preparation/lesson-02-data-quality-rules-and-validation-design.md)
 13. [Module 02, Lesson 03: Data Cleaning, Transformation and Standardisation](module-02-data-fundamentals-and-preparation/lesson-03-data-cleaning-transformation-and-standardisation.md)
+14. [Module 02, Lesson 04: Dataset Splitting, Sampling and Preparation for Annotation and Machine Learning](module-02-data-fundamentals-and-preparation/lesson-04-dataset-splitting-sampling-and-preparation.md)
