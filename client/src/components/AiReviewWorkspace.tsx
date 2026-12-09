@@ -16,7 +16,7 @@ function responseText(value: unknown): string {
 }
 
 export default function AiReviewWorkspace({ onBack }: Props) {
-  const [items, setItems] = useState<AiReviewItem[]>([]);
+  const [items, setItems] = useState<AiReviewItem[]>([]);\n  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);\n  const [finalisingId, setFinalisingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);\n  const [replacementScores, setReplacementScores] = useState<Record<string, string>>({});
@@ -30,7 +30,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
     setLoading(true);
     setError(null);
     try {
-      setItems(await fetchPendingAiReviews());
+      const [pending, ready] = await Promise.all([fetchPendingAiReviews(), fetchAiReviewsReadyToFinalise()]);\n      setItems(pending);\n      setReadyItems(ready);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load trainer reviews.");
     } finally {
@@ -40,7 +40,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
+  const finalise = async (item: AiReviewReadyItem) => {\n    setFinalisingId(item.attempt_id);\n    setError(null);\n    try {\n      const result = await finaliseAiReview(item.attempt_id);\n      setReadyItems((current) => current.filter((row) => row.attempt_id !== item.attempt_id));\n      setError(null);\n      window.alert(`Review finalised: ${result.totalPoints} / ${result.maximumPoints} (${result.percentage}%). Learner result remains unreleased.`);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "Could not finalise this review.");\n    } finally {\n      setFinalisingId(null);\n    }\n  };\n\n  const draft = (item: AiReviewItem) => decisions[item.evaluation_item_id] ?? {
     points: String(item.proposed_points),
     reason: "",
     feedback: "",
@@ -110,6 +110,24 @@ export default function AiReviewWorkspace({ onBack }: Props) {
           </div>
         )}
       </div>
+
+      {readyItems.length > 0 && (
+        <div className="panel learning-panel">
+          <div className="eyebrow">ALL DECISIONS RECORDED</div>
+          <h3>{readyItems.length} assessment{readyItems.length === 1 ? "" : "s"} ready for finalisation</h3>
+          <p>Finalisation records the trainer's final marks and recommendation. It does not release the learner's result.</p>
+          {readyItems.map((item) => (
+            <div className="panel next-panel" key={item.attempt_id}>
+              <div className="panel-heading">
+                <div><strong>{item.learner_name}</strong><p>{item.assessment_title} · {item.question_count} reviewed questions</p></div>
+                <button type="button" className="primary-button" disabled={finalisingId === item.attempt_id} onClick={() => void finalise(item)}>
+                  {finalisingId === item.attempt_id ? "Finalising…" : "Finalise assessment"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {items.map((item) => {
         const current = draft(item);
