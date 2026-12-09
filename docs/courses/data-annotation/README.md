@@ -146,3 +146,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 56. [Module 06, Lesson 10: Integrated Video Annotation and Object Tracking Project](module-06-video-annotation-and-object-tracking/lesson-10-integrated-video-annotation-and-object-tracking-project.md)
 57. [Module 07, Lesson 01: AI and LLM Data Annotation Fundamentals](module-07-ai-and-llm-data-annotation/lesson-01-ai-and-llm-data-annotation-fundamentals.md)
 58. [Module 07, Lesson 02: Prompt and Instruction Annotation](module-07-ai-and-llm-data-annotation/lesson-02-prompt-and-instruction-annotation.md)
+59. [Module 07, Lesson 03: Instruction Following and Constraint Annotation](module-07-ai-and-llm-data-annotation/lesson-03-instruction-following-and-constraint-annotation.md)
