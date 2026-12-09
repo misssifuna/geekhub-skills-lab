@@ -4,7 +4,7 @@ import {
   fetchPendingAiReviews,
   fetchAiReviewsReadyToFinalise,
   submitAiReviewDecision,
-  finaliseAiReview,
+  finaliseAiReview,\n  fetchFormalResultsReadyToRelease,\n  releaseFormalAssessmentResult,\n  type FormalResultReleaseItem,
   type AiReviewItem,
   type AiReviewReadyItem,
   type AiReviewDecision,
@@ -20,7 +20,7 @@ function responseText(value: unknown): string {
 
 export default function AiReviewWorkspace({ onBack }: Props) {
   const [items, setItems] = useState<AiReviewItem[]>([]);
-  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);
+  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);\n  const [releaseItems, setReleaseItems] = useState<FormalResultReleaseItem[]>([]);\n  const [releasingId, setReleasingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
         fetchAiReviewsReadyToFinalise(),
       ]);
       setItems(pending);
-      setReadyItems(ready);
+      setReadyItems(ready);\n      setReleaseItems(release);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load trainer reviews.");
     } finally {
@@ -133,7 +133,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
         {loading && <p>Loading reviews you are authorised to access…</p>}
         {error && <p role="alert" className="error-message">{error}</p>}
         {success && <p role="status">{success}</p>}
-        {!loading && !error && items.length === 0 && readyItems.length === 0 && (
+        {!loading && !error && items.length === 0 && readyItems.length === 0 && releaseItems.length === 0 && (
           <div className="assignment-empty-state">
             <CheckCircle2 size={30} />
             <h3>No pending AI suggestions</h3>
@@ -153,6 +153,28 @@ export default function AiReviewWorkspace({ onBack }: Props) {
                 <div><strong>{item.learner_name}</strong><p>{item.assessment_title} · {item.question_count} reviewed questions</p></div>
                 <button type="button" className="primary-button" disabled={finalisingId === item.attempt_id} onClick={() => void finalise(item)}>
                   {finalisingId === item.attempt_id ? "Finalising…" : "Finalise assessment"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {releaseItems.length > 0 && (
+        <div className="panel learning-panel">
+          <div className="eyebrow">RESULTS READY FOR RELEASE</div>
+          <h3>{releaseItems.length} formal result{releaseItems.length === 1 ? "" : "s"} awaiting trainer authorisation</h3>
+          <p>Releasing makes the result visible to the learner. Check the assessment and score before confirming.</p>
+          {releaseItems.map((item) => (
+            <div className="panel next-panel" key={item.attempt_id}>
+              <div className="panel-heading">
+                <div>
+                  <strong>{item.learner_name}</strong>
+                  <p>{item.assessment_title}</p>
+                  <p>{item.total_points_earned} / {item.total_maximum_points} · {item.score_percentage}% · {item.outcome}</p>
+                </div>
+                <button type="button" className="primary-button" disabled={releasingId === item.attempt_id} onClick={() => void release(item)}>
+                  {releasingId === item.attempt_id ? "Releasing…" : "Release result"}
                 </button>
               </div>
             </div>
