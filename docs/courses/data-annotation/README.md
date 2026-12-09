@@ -119,3 +119,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 29. [Module 04, Lesson 03: Object Detection and Bounding-Box Annotation](module-04-image-annotation-and-computer-vision/lesson-03-object-detection-and-bounding-box-annotation.md)
 30. [Module 04, Lesson 04: Polygon Annotation and Object Boundaries](module-04-image-annotation-and-computer-vision/lesson-04-polygon-annotation-and-object-boundaries.md)
 31. [Module 04, Lesson 05: Semantic and Instance Segmentation](module-04-image-annotation-and-computer-vision/lesson-05-semantic-and-instance-segmentation.md)
+32. [Module 04, Lesson 06: Keypoints, Landmarks and Pose Annotation](module-04-image-annotation-and-computer-vision/lesson-06-keypoints-landmarks-and-pose-annotation.md)
