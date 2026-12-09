@@ -58,7 +58,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
     feedback: "",
   };
 
-  const updateDraft = (item: AiReviewItem, field: "points" | "reason" | "feedback, value: string) => {
+  const updateDraft = (item: AiReviewItem, field: "points" | "reason" | "feedback", value: string) => {
     setDecisions((current) => ({
       ...current,
       [item.evaluation_item_id]: { ...draft(item), [field]: value },
