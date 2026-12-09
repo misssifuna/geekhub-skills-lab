@@ -4,7 +4,10 @@ import {
   fetchPendingAiReviews,
   fetchAiReviewsReadyToFinalise,
   submitAiReviewDecision,
-  finaliseAiReview,\n  fetchFormalResultsReadyToRelease,\n  releaseFormalAssessmentResult,\n  type FormalResultReleaseItem,
+  finaliseAiReview,
+  fetchFormalResultsReadyToRelease,
+  releaseFormalAssessmentResult,
+  type FormalResultReleaseItem,
   type AiReviewItem,
   type AiReviewReadyItem,
   type AiReviewDecision,
@@ -20,7 +23,9 @@ function responseText(value: unknown): string {
 
 export default function AiReviewWorkspace({ onBack }: Props) {
   const [items, setItems] = useState<AiReviewItem[]>([]);
-  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);\n  const [releaseItems, setReleaseItems] = useState<FormalResultReleaseItem[]>([]);\n  const [releasingId, setReleasingId] = useState<string | null>(null);
+  const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);
+  const [releaseItems, setReleaseItems] = useState<FormalResultReleaseItem[]>([]);
+  const [releasingId, setReleasingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -42,7 +47,8 @@ export default function AiReviewWorkspace({ onBack }: Props) {
         fetchAiReviewsReadyToFinalise(),
       ]);
       setItems(pending);
-      setReadyItems(ready);\n      setReleaseItems(release);
+      setReadyItems(ready);
+      setReleaseItems(release);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load trainer reviews.");
     } finally {
