@@ -126,7 +126,7 @@ export class AiMarkingWorkflowService {
     }
 
     if (attempt.status === 'SUBMITTED') {
-      await this.rpc<void>('queue_assessment_attempt_for_ai_review', {
+      await this.rpc<Record<string, unknown>>('prepare_assessment_attempt_for_ai_review', {
         p_attempt_id: attemptId,
         p_actor_id: AI_ASSESSOR_ID,
       });
