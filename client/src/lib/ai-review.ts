@@ -30,14 +30,14 @@ export async function fetchPendingAiReviews(): Promise<AiReviewItem[]> {
 export async function submitAiReviewDecision(input: {
   evaluationItemId: string;
   decision: AiReviewDecision;
-  acceptedPoints?: number | null;
+  acceptedPoints?: number | null;\n  replacementPoints?: number | null;
   trainerFeedback?: string;
   reason?: string | null;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc("submit_assessment_ai_decision", {
+  const { data, error } = await supabase.rpc("submit_assessment_ai_decision_with_replacement", {
     p_evaluation_item_id: input.evaluationItemId,
     p_decision: input.decision,
-    p_accepted_points: input.acceptedPoints ?? null,
+    p_accepted_points: input.acceptedPoints ?? null,\n    p_replacement_points: input.replacementPoints ?? null,
     p_accepted_qualitative_outcome: null,
     p_trainer_feedback: input.trainerFeedback ?? "",
     p_reason: input.reason ?? null,
