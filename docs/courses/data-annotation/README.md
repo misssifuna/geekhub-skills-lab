@@ -103,3 +103,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 14. [Module 02, Lesson 04: Dataset Splitting, Sampling and Preparation for Annotation and Machine Learning](module-02-data-fundamentals-and-preparation/lesson-04-dataset-splitting-sampling-and-preparation.md)
 15. [Module 02, Lesson 05: Annotation-Ready Dataset Packaging and Handoff](module-02-data-fundamentals-and-preparation/lesson-05-annotation-ready-dataset-packaging-and-handoff.md)
 16. [Module 02, Lesson 06: Annotation Platform Ingestion and Operational Workflow](module-02-data-fundamentals-and-preparation/lesson-06-annotation-platform-ingestion-and-operational-workflow.md)
+17. [Module 03, Lesson 01: Understanding Text Annotation Tasks and Text Structure](module-03-text-annotation-and-nlp/lesson-01-understanding-text-annotation-tasks-and-text-structure.md)
