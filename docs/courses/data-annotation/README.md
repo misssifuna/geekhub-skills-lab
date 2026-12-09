@@ -123,3 +123,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 33. [Module 04, Lesson 07: Visual Attributes, Relationships and Complex Scenes](module-04-image-annotation-and-computer-vision/lesson-07-visual-attributes-relationships-and-complex-scenes.md)
 34. [Module 04, Lesson 08: Image Annotation Quality Assurance and Adjudication](module-04-image-annotation-and-computer-vision/lesson-08-image-annotation-quality-assurance-and-adjudication.md)
 35. [Module 04, Lesson 09: Image Annotation Tools and Dataset Formats](module-04-image-annotation-and-computer-vision/lesson-09-image-annotation-tools-and-dataset-formats.md)
+36. [Module 04, Lesson 10: Integrated Computer Vision Annotation Project](module-04-image-annotation-and-computer-vision/lesson-10-integrated-computer-vision-annotation-project.md)
