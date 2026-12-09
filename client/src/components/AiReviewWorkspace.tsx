@@ -19,7 +19,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
   const [items, setItems] = useState<AiReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);\n  const [replacementScores, setReplacementScores] = useState<Record<string, string>>({});
   const [decisions, setDecisions] = useState<Record<string, {
     points: string;
     reason: string;
@@ -71,7 +71,7 @@ export default function AiReviewWorkspace({ onBack }: Props) {
       await submitAiReviewDecision({
         evaluationItemId: item.evaluation_item_id,
         decision,
-        acceptedPoints: decision === "ADJUSTED" ? acceptedPoints : null,
+        acceptedPoints: decision === "ADJUSTED" ? acceptedPoints : null,\n        replacementPoints: decision === "REJECTED" ? replacementPoints : null,
         trainerFeedback: current.feedback,
         reason: decision === "APPROVED" ? null : current.reason.trim(),
       });
