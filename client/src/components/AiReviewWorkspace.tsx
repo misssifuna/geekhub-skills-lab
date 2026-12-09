@@ -42,9 +42,10 @@ export default function AiReviewWorkspace({ onBack }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [pending, ready] = await Promise.all([
+      const [pending, ready, release] = await Promise.all([
         fetchPendingAiReviews(),
         fetchAiReviewsReadyToFinalise(),
+        fetchFormalResultsReadyToRelease(),
       ]);
       setItems(pending);
       setReadyItems(ready);
@@ -101,6 +102,23 @@ export default function AiReviewWorkspace({ onBack }: Props) {
       setError(err instanceof Error ? err.message : "The decision could not be saved.");
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const release = async (item: FormalResultReleaseItem) => {
+    const confirmed = window.confirm(`Release ${item.assessment_title} result for ${item.learner_name}? The learner will be able to see the result.`);
+    if (!confirmed) return;
+    setReleasingId(item.attempt_id);
+    setError(null);
+    setSuccess(null);
+    try {
+      const result = await releaseFormalAssessmentResult(item.attempt_id);
+      setSuccess(`Result released: ${result.totalPoints} / ${result.maximumPoints} (${result.percentage}%) — ${result.outcome}.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not release this result.");
+    } finally {
+      setReleasingId(null);
     }
   };
 
