@@ -106,3 +106,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 17. [Module 03, Lesson 01: Understanding Text Annotation Tasks and Text Structure](module-03-text-annotation-and-nlp/lesson-01-understanding-text-annotation-tasks-and-text-structure.md)
 18. [Module 03, Lesson 02: Text Classification — Categories, Decisions and Consistency](module-03-text-annotation-and-nlp/lesson-02-text-classification-categories-decisions-and-consistency.md)
 19. [Module 03, Lesson 03: Sentiment Analysis and Emotion Annotation](module-03-text-annotation-and-nlp/lesson-03-sentiment-analysis-and-emotion-annotation.md)
+20. [Module 03, Lesson 04: Named Entity Recognition and Span Annotation](module-03-text-annotation-and-nlp/lesson-04-named-entity-recognition-and-span-annotation.md)
