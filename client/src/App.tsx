@@ -899,7 +899,7 @@ function App() {
                 )}
 
               {activeView === "AI Review" && (profile?.role === "ADMIN" || profile?.role === "TRAINER") && (
-                <AiReviewWorkspace onBack={() => changeView(profile.role === "ADMIN" ? "Admin Dashboard" : "My Workspace")} />
+                <AiReviewWorkspace isAdmin={profile.role === "ADMIN"} onBack={() => changeView(profile.role === "ADMIN" ? "Admin Dashboard" : "My Workspace")} />
               )}
 
               {activeView === "Learning & Competencies" && (
