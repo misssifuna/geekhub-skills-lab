@@ -7,13 +7,14 @@ import {
   finaliseAiReview,
   fetchFormalResultsReadyToRelease,
   releaseFormalAssessmentResult,
+  publishQaAssessmentVersion,
   type FormalResultReleaseItem,
   type AiReviewItem,
   type AiReviewReadyItem,
   type AiReviewDecision,
 } from "../lib/ai-review";
 
-type Props = { onBack?: () => void };
+type Props = { onBack?: () => void; isAdmin?: boolean };
 
 function responseText(value: unknown): string {
   if (value === null || value === undefined) return "No response recorded";
@@ -21,11 +22,12 @@ function responseText(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
-export default function AiReviewWorkspace({ onBack }: Props) {
+export default function AiReviewWorkspace({ onBack, isAdmin = false }: Props) {
   const [items, setItems] = useState<AiReviewItem[]>([]);
   const [readyItems, setReadyItems] = useState<AiReviewReadyItem[]>([]);
   const [releaseItems, setReleaseItems] = useState<FormalResultReleaseItem[]>([]);
   const [releasingId, setReleasingId] = useState<string | null>(null);
+  const [publishingQa, setPublishingQa] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -122,6 +124,25 @@ export default function AiReviewWorkspace({ onBack }: Props) {
     }
   };
 
+
+  const publishQa = async () => {
+    const confirmed = window.confirm(
+      "Publish the dedicated QA formal assessment? This makes it available to its enrolled test learner. The publication checks will validate its questions, answer key, rubric and scoring."
+    );
+    if (!confirmed) return;
+    setPublishingQa(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      await publishQaAssessmentVersion();
+      setSuccess("The QA assessment version was published successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not publish the QA assessment.");
+    } finally {
+      setPublishingQa(false);
+    }
+  };
+
   const finalise = async (item: AiReviewReadyItem) => {
     setFinalisingId(item.attempt_id);
     setError(null);
@@ -146,6 +167,18 @@ export default function AiReviewWorkspace({ onBack }: Props) {
         <div className="role-indicator"><ShieldCheck size={16} /> Authorised trainer review</div>
         {onBack && <button type="button" className="text-button" onClick={onBack}>Back to workspace</button>}
       </div>
+
+
+      {isAdmin && (
+        <div className="panel learning-panel">
+          <div className="eyebrow">CONTROLLED QA SETUP</div>
+          <h3>Publish the QA assessment</h3>
+          <p>This action is limited to administrators and targets only the dedicated QA assessment. The database validates the draft before publication.</p>
+          <button type="button" className="primary-button" disabled={publishingQa} onClick={() => void publishQa()}>
+            {publishingQa ? "Publishing…" : "Publish QA assessment"}
+          </button>
+        </div>
+      )}
 
       <div className="panel learning-panel">
         <div className="panel-heading">
