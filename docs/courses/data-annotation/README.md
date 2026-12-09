@@ -133,3 +133,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 43. [Module 05, Lesson 07: Audio Classification and Environmental Sound Annotation](module-05-audio-and-speech-annotation/lesson-07-audio-classification-and-environmental-sound-annotation.md)
 44. [Module 05, Lesson 08: Audio Annotation Quality Assurance and Adjudication](module-05-audio-and-speech-annotation/lesson-08-audio-annotation-quality-assurance-and-adjudication.md)
 45. [Module 05, Lesson 09: Audio Annotation Tools, Formats and Dataset Preparation](module-05-audio-and-speech-annotation/lesson-09-audio-annotation-tools-formats-and-dataset-preparation.md)
+46. [Module 05, Lesson 10: Integrated Audio and Speech Annotation Project](module-05-audio-and-speech-annotation/lesson-10-integrated-audio-and-speech-annotation-project.md)
