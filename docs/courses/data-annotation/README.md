@@ -140,3 +140,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 50. [Module 06, Lesson 04: Temporal Segmentation and Action Annotation](module-06-video-annotation-and-object-tracking/lesson-04-temporal-segmentation-and-action-annotation.md)
 51. [Module 06, Lesson 05: Object Interactions, Events and Scene Relationships](module-06-video-annotation-and-object-tracking/lesson-05-object-interactions-events-and-scene-relationships.md)
 52. [Module 06, Lesson 06: Video Segmentation and Spatiotemporal Annotation](module-06-video-annotation-and-object-tracking/lesson-06-video-segmentation-and-spatiotemporal-annotation.md)
+53. [Module 06, Lesson 07: Motion, Trajectories and Behaviour Annotation](module-06-video-annotation-and-object-tracking/lesson-07-motion-trajectories-and-behaviour-annotation.md)
