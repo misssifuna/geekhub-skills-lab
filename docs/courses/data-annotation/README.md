@@ -151,3 +151,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 61. [Module 07, Lesson 05: Preference Ranking and Pairwise Comparison](module-07-ai-and-llm-data-annotation/lesson-05-preference-ranking-and-pairwise-comparison.md)
 62. [Module 07, Lesson 06: Factuality, Groundedness and Hallucination Detection](module-07-ai-and-llm-data-annotation/lesson-06-factuality-groundedness-and-hallucination-detection.md)
 63. [Module 07, Lesson 07: Safety, Policy and Refusal Annotation](module-07-ai-and-llm-data-annotation/lesson-07-safety-policy-and-refusal-annotation.md)
+64. [Module 07, Lesson 08: Tool Use and Agent Evaluation](module-07-ai-and-llm-data-annotation/lesson-08-tool-use-and-agent-evaluation.md)
