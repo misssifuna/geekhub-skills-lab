@@ -86,3 +86,49 @@ export async function finaliseAiReview(attemptId: string): Promise<{
     resultReleased: boolean;
   };
 }
+
+
+export type FormalResultReleaseItem = {
+  attempt_id: string;
+  learner_id: string;
+  learner_name: string;
+  assessment_title: string;
+  total_points_earned: number;
+  total_maximum_points: number;
+  score_percentage: number;
+  outcome: "PASSED" | "NOT_PASSED";
+  submitted_at: string | null;
+  completed_at: string | null;
+};
+
+export async function fetchFormalResultsReadyToRelease(): Promise<FormalResultReleaseItem[]> {
+  const { data, error } = await supabase.rpc("get_my_formal_assessment_results_ready_to_release");
+  if (error) throw new Error(`Could not load results ready for release: ${error.message}`);
+  return (data ?? []) as FormalResultReleaseItem[];
+}
+
+export async function releaseFormalAssessmentResult(attemptId: string): Promise<{
+  resultId: string;
+  attemptId: string;
+  releaseStatus: string;
+  totalPoints: number;
+  maximumPoints: number;
+  percentage: number;
+  outcome: string;
+  releasedAt: string;
+}> {
+  const { data, error } = await supabase.rpc("release_formal_assessment_result", {
+    p_attempt_id: attemptId,
+  });
+  if (error) throw new Error(`Could not release assessment result: ${error.message}`);
+  return data as {
+    resultId: string;
+    attemptId: string;
+    releaseStatus: string;
+    totalPoints: number;
+    maximumPoints: number;
+    percentage: number;
+    outcome: string;
+    releasedAt: string;
+  };
+}
