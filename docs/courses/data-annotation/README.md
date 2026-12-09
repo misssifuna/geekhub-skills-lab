@@ -115,3 +115,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 26. [Module 03, Lesson 10: Question Answering and Reading Comprehension Annotation](module-03-text-annotation-and-nlp/lesson-10-question-answering-and-reading-comprehension-annotation.md)
 
 27. [Module 04, Lesson 01: Image Data and Visual Annotation Fundamentals](module-04-image-annotation-and-computer-vision/lesson-01-image-data-and-visual-annotation-fundamentals.md)
+28. [Module 04, Lesson 02: Image Classification and Label Taxonomies](module-04-image-annotation-and-computer-vision/lesson-02-image-classification-and-label-taxonomies.md)
