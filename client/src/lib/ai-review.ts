@@ -45,3 +45,44 @@ export async function submitAiReviewDecision(input: {
   if (error) throw new Error(`Could not save trainer decision: ${error.message}`);
   return data as string;
 }
+
+
+export type AiReviewReadyItem = {
+  attempt_id: string;
+  evaluation_id: string;
+  learner_id: string;
+  learner_name: string;
+  assessment_title: string;
+  question_count: number;
+  submitted_at: string | null;
+};
+
+export async function fetchAiReviewsReadyToFinalise(): Promise<AiReviewReadyItem[]> {
+  const { data, error } = await supabase.rpc("get_my_assessment_ai_reviews_ready_to_finalise");
+  if (error) throw new Error(`Could not load reviews ready to finalise: ${error.message}`);
+  return (data ?? []) as AiReviewReadyItem[];
+}
+
+export async function finaliseAiReview(attemptId: string): Promise<{
+  attemptId: string;
+  status: string;
+  totalPoints: number;
+  maximumPoints: number;
+  percentage: number;
+  recommendation: string;
+  resultReleased: boolean;
+}> {
+  const { data, error } = await supabase.rpc("finalise_assessment_ai_review", {
+    p_attempt_id: attemptId,
+  });
+  if (error) throw new Error(`Could not finalise assessment review: ${error.message}`);
+  return data as {
+    attemptId: string;
+    status: string;
+    totalPoints: number;
+    maximumPoints: number;
+    percentage: number;
+    recommendation: string;
+    resultReleased: boolean;
+  };
+}
