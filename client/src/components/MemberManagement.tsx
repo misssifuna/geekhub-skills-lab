@@ -215,6 +215,31 @@ export default function MemberManagement({ onBack }: Props) {
 }, [selectedMember]);
 
 
+  const activateMember = async () => {
+    if (!isAdmin || !selectedMember || selectedMember.status !== "INVITED" || roleActionLoading) return;
+
+    setRoleActionLoading(true);
+    setRoleActionError(null);
+    setRoleActionSuccess(null);
+
+    try {
+      const { error } = await supabase.rpc("activate_member", {
+        target_member_id: selectedMember.id,
+      });
+
+      if (error) throw error;
+
+      setRoleActionSuccess("Member account activated successfully.");
+      setReloadKey((current) => current + 1);
+    } catch (error) {
+      setRoleActionError(
+        error instanceof Error ? error.message : "Unable to activate this member.",
+      );
+    } finally {
+      setRoleActionLoading(false);
+    }
+  };
+
   const assignRole = async () => {
     if (!isAdmin || !selectedMember || roleActionLoading) return;
 
@@ -459,6 +484,22 @@ export default function MemberManagement({ onBack }: Props) {
 
           {isAdmin && (
             <div className="role-management-section">
+              {selectedMember.status === "INVITED" && (
+                <div className="role-management-form">
+                  <div>
+                    <h3>Activate member account</h3>
+                    <p>Activate this invited account after confirming the person has accepted the invitation.</p>
+                  </div>
+                  <button
+                    className="primary-button"
+                    onClick={() => void activateMember()}
+                    disabled={roleActionLoading}
+                  >
+                    {roleActionLoading ? "Activating…" : "Activate member"}
+                  </button>
+                </div>
+              )}
+
               <h3>Assign a global role</h3>
               <p>
                 Assign an additional role to this member.
