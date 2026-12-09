@@ -506,8 +506,8 @@ Source: GeekHub Solutions received KSh 5,000 on Monday.
 | Mention | Label | Start | End |
 |---|---|---:|---:|
 | GeekHub Solutions | ORGANIZATION | 0 | 17 |
-| KSh 5,000 | MONEY | 26 | 35 |
-| Monday | DATE | 39 | 45 |
+| KSh 5,000 | MONEY | 27 | 36 |
+| Monday | DATE | 40 | 46 |
 
 **Record NS-NER-003**
 
