@@ -111,3 +111,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 22. [Module 03, Lesson 06: Text Normalisation, Lemmatization and Stemming](module-03-text-annotation-and-nlp/lesson-06-text-normalisation-lemmatization-and-stemming.md)
 23. [Module 03, Lesson 07: Text Relationships and Dependency Annotation](module-03-text-annotation-and-nlp/lesson-07-text-relationships-and-dependency-annotation.md)
 24. [Module 03, Lesson 08: Coreference Resolution and Discourse Relationships](module-03-text-annotation-and-nlp/lesson-08-coreference-resolution-and-discourse-relationships.md)
+25. [Module 03, Lesson 09: Text Summarisation and Key Information Annotation](module-03-text-annotation-and-nlp/lesson-09-text-summarisation-and-key-information-annotation.md)
