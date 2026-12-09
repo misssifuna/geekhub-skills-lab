@@ -109,3 +109,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 20. [Module 03, Lesson 04: Named Entity Recognition and Span Annotation](module-03-text-annotation-and-nlp/lesson-04-named-entity-recognition-and-span-annotation.md)
 21. [Module 03, Lesson 05: Part-of-Speech Tagging and Grammatical Annotation](module-03-text-annotation-and-nlp/lesson-05-part-of-speech-tagging-and-grammatical-annotation.md)
 22. [Module 03, Lesson 06: Text Normalisation, Lemmatization and Stemming](module-03-text-annotation-and-nlp/lesson-06-text-normalisation-lemmatization-and-stemming.md)
+23. [Module 03, Lesson 07: Text Relationships and Dependency Annotation](module-03-text-annotation-and-nlp/lesson-07-text-relationships-and-dependency-annotation.md)
