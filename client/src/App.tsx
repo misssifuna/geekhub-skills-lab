@@ -945,6 +945,7 @@ function App() {
                   <BackToSalesSupport
                     onBack={() => changeView("Sales Support")}
                   />
+                  <FormalAssessmentPanel />
                   <LearningView
                     learningOverview={learningOverview}
                     loading={learningLoading}
@@ -2223,7 +2224,6 @@ function AssessmentView({
 }) {
   return (
     <>
-      <FormalAssessmentPanel />
       <div className="assessment-intro panel">
         <div className="assessment-icon">
           <ClipboardCheck size={22} />
