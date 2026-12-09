@@ -142,3 +142,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 52. [Module 06, Lesson 06: Video Segmentation and Spatiotemporal Annotation](module-06-video-annotation-and-object-tracking/lesson-06-video-segmentation-and-spatiotemporal-annotation.md)
 53. [Module 06, Lesson 07: Motion, Trajectories and Behaviour Annotation](module-06-video-annotation-and-object-tracking/lesson-07-motion-trajectories-and-behaviour-annotation.md)
 54. [Module 06, Lesson 08: Video Annotation Quality Assurance and Adjudication](module-06-video-annotation-and-object-tracking/lesson-08-video-annotation-quality-assurance-and-adjudication.md)
+55. [Module 06, Lesson 09: Video Annotation Tools, Formats and Dataset Preparation](module-06-video-annotation-and-object-tracking/lesson-09-video-annotation-tools-formats-and-dataset-preparation.md)
