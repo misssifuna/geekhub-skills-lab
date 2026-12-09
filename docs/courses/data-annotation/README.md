@@ -132,3 +132,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 42. [Module 05, Lesson 06: Emotion, Tone and Paralinguistic Annotation](module-05-audio-and-speech-annotation/lesson-06-emotion-tone-and-paralinguistic-annotation.md)
 43. [Module 05, Lesson 07: Audio Classification and Environmental Sound Annotation](module-05-audio-and-speech-annotation/lesson-07-audio-classification-and-environmental-sound-annotation.md)
 44. [Module 05, Lesson 08: Audio Annotation Quality Assurance and Adjudication](module-05-audio-and-speech-annotation/lesson-08-audio-annotation-quality-assurance-and-adjudication.md)
+45. [Module 05, Lesson 09: Audio Annotation Tools, Formats and Dataset Preparation](module-05-audio-and-speech-annotation/lesson-09-audio-annotation-tools-formats-and-dataset-preparation.md)
