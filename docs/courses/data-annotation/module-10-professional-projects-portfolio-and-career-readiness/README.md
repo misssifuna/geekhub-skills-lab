@@ -27,7 +27,7 @@ By the end of this module, learners should be able to:
 2. [Lesson 02: Professional Annotation Project Planning and Requirements](lesson-02-professional-annotation-project-planning-and-requirements.md)
 3. [Lesson 03: Building Responsible Practice Datasets and Project Assets](lesson-03-building-responsible-practice-datasets-and-project-assets.md)
 4. [Lesson 04: Executing an End-to-End Annotation Project](lesson-04-executing-an-end-to-end-annotation-project.md)
-5. Lesson 05: Quality Evidence, Validation and Project Reporting
+5. [Lesson 05: Quality Evidence, Validation and Project Reporting](lesson-05-quality-evidence-validation-and-project-reporting.md)
 6. Lesson 06: Building a Professional Data Annotation Portfolio
 7. Lesson 07: Case Studies, Work Samples and Technical Presentation
 8. Lesson 08: Career Readiness, Applications and Assessment Tasks
