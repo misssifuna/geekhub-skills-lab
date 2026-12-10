@@ -69,6 +69,12 @@ export class AiMarkingWorkflowService {
     return process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
   }
 
+  private get serviceRoleJwt(): string {
+    // New sb_secret_* keys are valid apikey values, but are not JWTs.
+    // Use the legacy service_role JWT for the Authorization header.
+    return process.env.SUPABASE_SERVICE_ROLE_JWT ?? this.serviceKey;
+  }
+
   async markFormalAttempt(attemptId: string, accessToken: string) {
     this.assertConfiguration();
 
@@ -231,7 +237,7 @@ export class AiMarkingWorkflowService {
   constructor(private readonly markingService: HuggingFaceMarkingService) {}
 
   private assertConfiguration(): void {
-    if (!this.supabaseUrl || !this.anonKey || !this.serviceKey) {
+    if (!this.supabaseUrl || !this.anonKey || !this.serviceKey || !this.serviceRoleJwt) {
       throw new ServiceUnavailableException('Supabase server credentials are not configured.');
     }
   }
@@ -240,7 +246,7 @@ export class AiMarkingWorkflowService {
     const response = await fetch(`${this.supabaseUrl}/rest/v1/${path}`, {
       headers: {
         apikey: this.serviceKey,
-        Authorization: `Bearer ${this.serviceKey}`,
+        Authorization: `Bearer ${this.serviceRoleJwt}`,
         Accept: 'application/json',
       },
     });
