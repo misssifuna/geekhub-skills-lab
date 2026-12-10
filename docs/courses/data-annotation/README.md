@@ -170,3 +170,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 80. [Module 09, Lesson 04: Image Annotation Tools and Workflows](module-09-annotation-tools-and-professional-workflows/lesson-04-image-annotation-tools-and-workflows.md)
 81. [Module 09, Lesson 05: Audio and Speech Annotation Tools and Workflows](module-09-annotation-tools-and-professional-workflows/lesson-05-audio-and-speech-annotation-tools-and-workflows.md)
 82. [Module 09, Lesson 06: Video Annotation Tools and Workflows](module-09-annotation-tools-and-professional-workflows/lesson-06-video-annotation-tools-and-workflows.md)
+83. [Module 09, Lesson 07: LLM Evaluation Tools and Human Feedback Workflows](module-09-annotation-tools-and-professional-workflows/lesson-07-llm-evaluation-tools-and-human-feedback-workflows.md)
