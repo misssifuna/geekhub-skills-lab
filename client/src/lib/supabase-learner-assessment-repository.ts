@@ -322,6 +322,20 @@ export class SupabaseLearnerAssessmentRepository {
   }
 
   /**
+   * Lists only the authenticated learner's attempts for one assigned assessment.
+   * The database RPC scopes results to auth.uid(); callers cannot request another
+   * learner's history.
+   */
+  async listAttempts(assessmentId: string): Promise<AssessmentAttempt[]> {
+    const { data, error } = await this.client.rpc(
+      "get_my_assessment_attempts",
+      { p_assessment_id: assessmentId },
+    );
+    if (error) fail("Could not retrieve assessment attempt history", error);
+    return ((data ?? []) as unknown as LearnerAttemptRow[]).map(mapAttempt);
+  }
+
+  /**
    * Retrieves only the signed-in learner's own attempt via a protected RPC.
    * Direct reads from assessment_attempts are intentionally not used.
    */
