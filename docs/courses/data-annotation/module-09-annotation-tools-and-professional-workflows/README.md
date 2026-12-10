@@ -36,7 +36,7 @@ By the end of this module, learners should be able to:
 6. [Lesson 06: Video Annotation Tools and Workflows](lesson-06-video-annotation-tools-and-workflows.md)
 7. [Lesson 07: LLM Evaluation Tools and Human Feedback Workflows](lesson-07-llm-evaluation-tools-and-human-feedback-workflows.md)
 8. [Lesson 08: Data Formats, Interoperability and Export](lesson-08-data-formats-interoperability-and-export.md)
-9. **Production Operations, Collaboration and Productivity**
+9. [Lesson 09: Production Operations, Collaboration and Productivity](lesson-09-production-operations-collaboration-and-productivity.md)
 10. **Integrated Multimodal Annotation Workflow Project**
 
 ## How to study this module
