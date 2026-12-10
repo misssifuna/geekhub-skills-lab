@@ -32,7 +32,7 @@ By the end of this module, learners should be able to:
 2. [Lesson 02: Project Setup, Taxonomies and Workspace Configuration](lesson-02-project-setup-taxonomies-and-workspace-configuration.md)
 3. [Lesson 03: Text Annotation Tools and Workflows](lesson-03-text-annotation-tools-and-workflows.md)
 4. [Lesson 04: Image Annotation Tools and Workflows](lesson-04-image-annotation-tools-and-workflows.md)
-5. **Audio and Speech Annotation Tools and Workflows**
+5. [Lesson 05: Audio and Speech Annotation Tools and Workflows](lesson-05-audio-and-speech-annotation-tools-and-workflows.md)
 6. **Video Annotation Tools and Workflows**
 7. **LLM Evaluation Tools and Human Feedback Workflows**
 8. **Data Formats, Interoperability and Export**
