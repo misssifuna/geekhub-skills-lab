@@ -161,3 +161,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 71. [Module 08, Lesson 05: Error Taxonomies, Disagreement and Adjudication](module-08-data-quality-validation-and-ethics/lesson-05-error-taxonomies-disagreement-and-adjudication.md)
 72. [Module 08, Lesson 06: Sampling Strategies and Statistical Quality Monitoring](module-08-data-quality-validation-and-ethics/lesson-06-sampling-strategies-and-statistical-quality-monitoring.md)
 73. [Module 08, Lesson 07: Dataset Validation, Integrity and Automated Checks](module-08-data-quality-validation-and-ethics/lesson-07-dataset-validation-integrity-and-automated-checks.md)
+74. [Module 08, Lesson 08: Bias, Fairness and Representation in Annotated Data](module-08-data-quality-validation-and-ethics/lesson-08-bias-fairness-and-representation-in-annotated-data.md)
