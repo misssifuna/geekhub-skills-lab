@@ -2321,6 +2321,9 @@ function FormalAssessmentPanel() {
   const [available, setAvailable] = useState<
     Awaited<ReturnType<typeof repository.listAvailableAssessments>>
   >([]);
+  const [attemptsByAssessment, setAttemptsByAssessment] = useState<
+    Record<string, Awaited<ReturnType<typeof repository.listAttempts>>>
+  >({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<
     Awaited<ReturnType<typeof repository.getLearnerAssessment>>
@@ -2341,8 +2344,18 @@ function FormalAssessmentPanel() {
     let cancelled = false;
     void repository
       .listAvailableAssessments()
-      .then((items) => {
-        if (!cancelled) setAvailable(items);
+      .then(async (items) => {
+        if (cancelled) return;
+        setAvailable(items);
+        const histories = await Promise.all(
+          items.map(async (item) => [
+            item.id,
+            await repository.listAttempts(item.id),
+          ] as const),
+        );
+        if (!cancelled) {
+          setAttemptsByAssessment(Object.fromEntries(histories));
+        }
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
@@ -2361,14 +2374,48 @@ function FormalAssessmentPanel() {
     };
   }, [repository]);
 
+  const openExistingAttempt = async (assessmentId: string, attemptId: string) => {
+    setWorking(true);
+    setError(null);
+    try {
+      const [existingAttempt, content] = await Promise.all([
+        repository.getAttempt(attemptId),
+        repository.getLearnerAssessment(assessmentId),
+      ]);
+      if (!existingAttempt || existingAttempt.assessmentKind !== "FORMAL_EXAM") {
+        throw new Error("This assessment attempt is unavailable.");
+      }
+      if (!content || content.version.id !== existingAttempt.assessmentVersionId) {
+        throw new Error("The original published assessment version is unavailable.");
+      }
+      const saved = await repository.getResponses(existingAttempt.id);
+      setSelectedId(assessmentId);
+      setAssessment(content);
+      setAttempt(existingAttempt);
+      setResponses(
+        Object.fromEntries(saved.map((item) => [item.questionId, item.response])),
+      );
+      setAiMarkingState("IDLE");
+      setAiMarkingMessage(null);
+    } catch (openError) {
+      setError(
+        openError instanceof Error
+          ? openError.message
+          : "Could not reopen this assessment attempt.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const openAttempt = async (assessmentId: string) => {
     setWorking(true);
     setError(null);
     try {
       const nextAttempt = await repository.startAttempt(assessmentId);
       const content = await repository.getLearnerAssessment(assessmentId);
-      if (!content) {
-        throw new Error("The published assessment content is no longer available.");
+      if (!content || content.version.id !== nextAttempt.assessmentVersionId) {
+        throw new Error("The published assessment version could not be confirmed.");
       }
       const saved = await repository.getResponses(nextAttempt.id);
       setSelectedId(assessmentId);
@@ -2377,6 +2424,13 @@ function FormalAssessmentPanel() {
       setResponses(
         Object.fromEntries(saved.map((item) => [item.questionId, item.response])),
       );
+      setAttemptsByAssessment((current) => ({
+        ...current,
+        [assessmentId]: [
+          ...(current[assessmentId] ?? []).filter((item) => item.id !== nextAttempt.id),
+          nextAttempt,
+        ].sort((a, b) => b.attemptNumber - a.attemptNumber),
+      }));
     } catch (openError) {
       setError(
         openError instanceof Error
@@ -2533,6 +2587,25 @@ function FormalAssessmentPanel() {
               </div>
               <h3>{item.title}</h3>
               <p>{item.description || item.instructions || "Published assessment"}</p>
+              {(attemptsByAssessment[item.id] ?? []).map((historyItem) => (
+                <div className="explanation" key={historyItem.id}>
+                  <strong>
+                    Attempt {historyItem.attemptNumber} · {historyItem.status.replaceAll("_", " ")}
+                  </strong>
+                  <p>
+                    {historyItem.status === "IN_PROGRESS"
+                      ? "You have an unfinished attempt. Resume it to continue your saved answers."
+                      : "Your submitted answers remain available for review."}
+                  </p>
+                  <button
+                    className="secondary-button"
+                    disabled={working}
+                    onClick={() => void openExistingAttempt(item.id, historyItem.id)}
+                  >
+                    {historyItem.status === "IN_PROGRESS" ? "Resume attempt" : "View submitted attempt"}
+                  </button>
+                </div>
+              ))}
               <button
                 className="primary-button"
                 disabled={working || item.kind !== "FORMAL_EXAM"}
@@ -2604,7 +2677,7 @@ function FormalAssessmentPanel() {
                   <p>{aiMarkingMessage}</p>
                 </div>
               )}
-              {aiMarkingState === "FAILED" && (
+              {attempt.status === "SUBMITTED" && (
                 <button className="secondary-button" disabled={working} onClick={() => void retryAiMarking()}>
                   {working ? "Retrying…" : "Retry AI marking"}
                 </button>
