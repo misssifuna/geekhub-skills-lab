@@ -157,3 +157,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 67. [Module 08, Lesson 01: Data Quality Fundamentals and Quality Dimensions](module-08-data-quality-validation-and-ethics/lesson-01-data-quality-fundamentals-and-quality-dimensions.md)
 68. [Module 08, Lesson 02: Annotation Guidelines, Consistency and Standardisation](module-08-data-quality-validation-and-ethics/lesson-02-annotation-guidelines-consistency-and-standardisation.md)
 69. [Module 08, Lesson 03: Inter-Annotator Agreement and Reliability Measurement](module-08-data-quality-validation-and-ethics/lesson-03-inter-annotator-agreement-and-reliability-measurement.md)
+70. [Module 08, Lesson 04: Quality Assurance, Quality Control and Review Workflows](module-08-data-quality-validation-and-ethics/lesson-04-quality-assurance-quality-control-and-review-workflows.md)
