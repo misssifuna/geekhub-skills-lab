@@ -33,7 +33,7 @@ By the end of this module, learners should be able to:
 3. [Lesson 03: Text Annotation Tools and Workflows](lesson-03-text-annotation-tools-and-workflows.md)
 4. [Lesson 04: Image Annotation Tools and Workflows](lesson-04-image-annotation-tools-and-workflows.md)
 5. [Lesson 05: Audio and Speech Annotation Tools and Workflows](lesson-05-audio-and-speech-annotation-tools-and-workflows.md)
-6. **Video Annotation Tools and Workflows**
+6. [Lesson 06: Video Annotation Tools and Workflows](lesson-06-video-annotation-tools-and-workflows.md)
 7. **LLM Evaluation Tools and Human Feedback Workflows**
 8. **Data Formats, Interoperability and Export**
 9. **Production Operations, Collaboration and Productivity**
