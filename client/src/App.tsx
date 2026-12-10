@@ -2606,14 +2606,21 @@ function FormalAssessmentPanel() {
                   </button>
                 </div>
               ))}
-              <button
-                className="primary-button"
-                disabled={working || item.kind !== "FORMAL_EXAM"}
-                onClick={() => void openAttempt(item.id)}
-              >
-                {item.kind === "FORMAL_EXAM" ? "Start examination" : "Practical workflow coming next"}
-                {item.kind === "FORMAL_EXAM" && <ArrowRight size={15} />}
-              </button>
+              {(attemptsByAssessment[item.id] ?? []).length === 0 ? (
+                <button
+                  className="primary-button"
+                  disabled={working || item.kind !== "FORMAL_EXAM"}
+                  onClick={() => void openAttempt(item.id)}
+                >
+                  {item.kind === "FORMAL_EXAM" ? "Start examination" : "Practical workflow coming next"}
+                  {item.kind === "FORMAL_EXAM" && <ArrowRight size={15} />}
+                </button>
+              ) : (
+                <p className="muted">
+                  A new attempt is unavailable until the existing result has been
+                  released and the assessment's attempt policy permits another sitting.
+                </p>
+              )}
             </article>
           ))
         )
