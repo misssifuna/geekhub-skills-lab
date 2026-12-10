@@ -24,7 +24,7 @@ By the end of this module, learners should be able to:
 ## Lesson sequence
 
 1. [Lesson 01: From Learning to Professional Practice — Project Selection, Scoping and Evidence](lesson-01-from-learning-to-professional-practice.md)
-2. Lesson 02: Professional Annotation Project Planning and Requirements
+2. [Lesson 02: Professional Annotation Project Planning and Requirements](lesson-02-professional-annotation-project-planning-and-requirements.md)
 3. Lesson 03: Building Responsible Practice Datasets and Project Assets
 4. Lesson 04: Executing an End-to-End Annotation Project
 5. Lesson 05: Quality Evidence, Validation and Project Reporting
