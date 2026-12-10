@@ -160,3 +160,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 70. [Module 08, Lesson 04: Quality Assurance, Quality Control and Review Workflows](module-08-data-quality-validation-and-ethics/lesson-04-quality-assurance-quality-control-and-review-workflows.md)
 71. [Module 08, Lesson 05: Error Taxonomies, Disagreement and Adjudication](module-08-data-quality-validation-and-ethics/lesson-05-error-taxonomies-disagreement-and-adjudication.md)
 72. [Module 08, Lesson 06: Sampling Strategies and Statistical Quality Monitoring](module-08-data-quality-validation-and-ethics/lesson-06-sampling-strategies-and-statistical-quality-monitoring.md)
+73. [Module 08, Lesson 07: Dataset Validation, Integrity and Automated Checks](module-08-data-quality-validation-and-ethics/lesson-07-dataset-validation-integrity-and-automated-checks.md)
