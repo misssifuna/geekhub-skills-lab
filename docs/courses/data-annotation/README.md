@@ -154,3 +154,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 64. [Module 07, Lesson 08: Tool Use and Agent Evaluation](module-07-ai-and-llm-data-annotation/lesson-08-tool-use-and-agent-evaluation.md)
 65. [Module 07, Lesson 09: Multilingual and Multimodal LLM Annotation](module-07-ai-and-llm-data-annotation/lesson-09-multilingual-and-multimodal-llm-annotation.md)
 66. [Module 07, Lesson 10: Integrated LLM Data Annotation and Evaluation Project](module-07-ai-and-llm-data-annotation/lesson-10-integrated-llm-data-annotation-and-evaluation-project.md)
+67. [Module 08, Lesson 01: Data Quality Fundamentals and Quality Dimensions](module-08-data-quality-validation-and-ethics/lesson-01-data-quality-fundamentals-and-quality-dimensions.md)
