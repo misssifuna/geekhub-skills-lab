@@ -28,6 +28,7 @@ By the end of this module, learners should be able to:
 
 ## Lesson sequence
 
+1. [Lesson 01: Annotation Platforms and Tool Selection](lesson-01-annotation-platforms-and-tool-selection.md)
 1. **Annotation Platforms and Tool Selection**
 2. **Project Setup, Taxonomies and Workspace Configuration**
 3. **Text Annotation Tools and Workflows**
