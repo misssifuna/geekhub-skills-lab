@@ -167,3 +167,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 77. [Module 09, Lesson 01: Annotation Platforms and Tool Selection](module-09-annotation-tools-and-professional-workflows/lesson-01-annotation-platforms-and-tool-selection.md)
 78. [Module 09, Lesson 02: Project Setup, Taxonomies and Workspace Configuration](module-09-annotation-tools-and-professional-workflows/lesson-02-project-setup-taxonomies-and-workspace-configuration.md)
 79. [Module 09, Lesson 03: Text Annotation Tools and Workflows](module-09-annotation-tools-and-professional-workflows/lesson-03-text-annotation-tools-and-workflows.md)
+80. [Module 09, Lesson 04: Image Annotation Tools and Workflows](module-09-annotation-tools-and-professional-workflows/lesson-04-image-annotation-tools-and-workflows.md)
