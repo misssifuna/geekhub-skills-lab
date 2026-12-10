@@ -175,3 +175,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 85. [Module 09, Lesson 09: Production Operations, Collaboration and Productivity](module-09-annotation-tools-and-professional-workflows/lesson-09-production-operations-collaboration-and-productivity.md)
 86. [Module 09, Lesson 10: Integrated Multimodal Annotation Workflow Project](module-09-annotation-tools-and-professional-workflows/lesson-10-integrated-multimodal-annotation-workflow-project.md)
 87. [Module 10, Lesson 01: From Learning to Professional Practice — Project Selection, Scoping and Evidence](module-10-professional-projects-portfolio-and-career-readiness/lesson-01-from-learning-to-professional-practice.md)
+88. [Module 10, Lesson 02: Professional Annotation Project Planning and Requirements](module-10-professional-projects-portfolio-and-career-readiness/lesson-02-professional-annotation-project-planning-and-requirements.md)
