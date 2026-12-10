@@ -35,7 +35,7 @@ By the end of this module, learners should be able to:
 5. [Lesson 05: Audio and Speech Annotation Tools and Workflows](lesson-05-audio-and-speech-annotation-tools-and-workflows.md)
 6. [Lesson 06: Video Annotation Tools and Workflows](lesson-06-video-annotation-tools-and-workflows.md)
 7. [Lesson 07: LLM Evaluation Tools and Human Feedback Workflows](lesson-07-llm-evaluation-tools-and-human-feedback-workflows.md)
-8. **Data Formats, Interoperability and Export**
+8. [Lesson 08: Data Formats, Interoperability and Export](lesson-08-data-formats-interoperability-and-export.md)
 9. **Production Operations, Collaboration and Productivity**
 10. **Integrated Multimodal Annotation Workflow Project**
 
