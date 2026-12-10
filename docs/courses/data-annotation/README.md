@@ -164,3 +164,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 74. [Module 08, Lesson 08: Bias, Fairness and Representation in Annotated Data](module-08-data-quality-validation-and-ethics/lesson-08-bias-fairness-and-representation-in-annotated-data.md)
 75. [Module 08, Lesson 09: Privacy, Security, Consent and Responsible Data Handling](module-08-data-quality-validation-and-ethics/lesson-09-privacy-security-consent-and-responsible-data-handling.md)
 76. [Module 08, Lesson 10: Integrated Data Quality and Ethics Audit Project](module-08-data-quality-validation-and-ethics/lesson-10-integrated-data-quality-and-ethics-audit-project.md)
+77. [Module 09, Lesson 01: Annotation Platforms and Tool Selection](module-09-annotation-tools-and-professional-workflows/lesson-01-annotation-platforms-and-tool-selection.md)
