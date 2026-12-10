@@ -266,7 +266,7 @@ export class AiMarkingWorkflowService {
       method: 'POST',
       headers: {
         apikey: this.serviceKey,
-        Authorization: `Bearer ${this.serviceKey}`,
+        Authorization: `Bearer ${this.serviceRoleJwt}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
