@@ -180,3 +180,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 90. [Module 10, Lesson 04: Executing an End-to-End Annotation Project](module-10-professional-projects-portfolio-and-career-readiness/lesson-04-executing-an-end-to-end-annotation-project.md)
 91. [Module 10, Lesson 05: Quality Evidence, Validation and Project Reporting](module-10-professional-projects-portfolio-and-career-readiness/lesson-05-quality-evidence-validation-and-project-reporting.md)
 92. [Module 10, Lesson 06: Building a Professional Data Annotation Portfolio](module-10-professional-projects-portfolio-and-career-readiness/lesson-06-building-a-professional-data-annotation-portfolio.md)
+93. [Module 10, Lesson 07: Case Studies, Work Samples and Technical Presentation](module-10-professional-projects-portfolio-and-career-readiness/lesson-07-case-studies-work-samples-and-technical-presentation.md)
