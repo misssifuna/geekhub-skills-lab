@@ -30,7 +30,7 @@ By the end of this module, learners should be able to:
 5. [Lesson 05: Quality Evidence, Validation and Project Reporting](lesson-05-quality-evidence-validation-and-project-reporting.md)
 6. [Lesson 06: Building a Professional Data Annotation Portfolio](lesson-06-building-a-professional-data-annotation-portfolio.md)
 7. [Lesson 07: Case Studies, Work Samples and Technical Presentation](lesson-07-case-studies-work-samples-and-technical-presentation.md)
-8. Lesson 08: Career Readiness, Applications and Assessment Tasks
+8. [Lesson 08: Career Readiness, Applications and Assessment Tasks](lesson-08-career-readiness-applications-and-assessment-tasks.md)
 9. Lesson 09: Freelance and Remote Work Practices, Client Communication and Professional Ethics
 10. Lesson 10: Final Professional Capstone — Project Delivery and Portfolio Defence
 
