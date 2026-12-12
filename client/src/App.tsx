@@ -135,6 +135,13 @@ const assignments = [
     status: "Not started",
     due: "Practical task",
   },
+  {
+    title: "Professional CRM capstone and portfolio",
+    detail:
+      "Design a fictional client CRM workflow, complete quality checks, prepare a handover and defend an honest portfolio case study.",
+    status: "Not started",
+    due: "Capstone project",
+  },
 ];
 
 const questions = [
@@ -385,8 +392,14 @@ function App() {
     setLessonActionError(null);
 
     try {
-      await startLearningLesson(lesson.id);
-      await loadLearningOverview();
+      const canPreviewWithoutEnrolment =
+        profile?.role === "ADMIN" || profile?.role === "TRAINER";
+
+      if (!canPreviewWithoutEnrolment) {
+        await startLearningLesson(lesson.id);
+        await loadLearningOverview();
+      }
+
       setSelectedLearningLessonId(lesson.id);
       setActiveView("Course lessons");
     } catch (error) {
@@ -687,6 +700,7 @@ function App() {
                 <LessonView
                   lesson={lesson}
                   completed={completedInDatabase}
+                  canComplete={profile.role === "LEARNER"}
                   loading={lessonActionLoading}
                   error={lessonActionError}
                   onBack={() => {
@@ -954,6 +968,9 @@ function App() {
                     setSearchTerm={setSearchTerm}
                     onRetry={() => void loadLearningOverview()}
                     onOpenLesson={openLearningLesson}
+                    canPreview={
+                      profile.role === "ADMIN" || profile.role === "TRAINER"
+                    }
                     actionLoading={lessonActionLoading}
                     actionError={lessonActionError}
                   />
@@ -1862,6 +1879,7 @@ function LearningView({
   setSearchTerm,
   onRetry,
   onOpenLesson,
+  canPreview,
   actionLoading,
   actionError,
 }: {
@@ -1872,6 +1890,7 @@ function LearningView({
   setSearchTerm: (value: string) => void;
   onRetry: () => void;
   onOpenLesson: (lesson: LearningLesson) => void;
+  canPreview: boolean;
   actionLoading: boolean;
   actionError: string | null;
 }) {
@@ -2014,6 +2033,8 @@ function LearningView({
                       ? "Pathway completed"
                       : isEnrolled
                         ? "Enrolled"
+                        : canPreview
+                        ? "Preview access"
                         : "Not enrolled"}
                   </div>
                 </div>
@@ -2039,7 +2060,7 @@ function LearningView({
                         <button
                           className="lesson-row"
                           key={lesson.id}
-                          disabled={!isEnrolled || actionLoading}
+                          disabled={(!isEnrolled && !canPreview) || actionLoading}
                           onClick={() => onOpenLesson(lesson)}
                         >
                           <span
@@ -2100,6 +2121,7 @@ function LearningView({
 function LessonView({
   lesson,
   completed,
+  canComplete,
   loading,
   error,
   onBack,
@@ -2107,6 +2129,7 @@ function LessonView({
 }: {
   lesson: LearningLesson;
   completed: boolean;
+  canComplete: boolean;
   loading: boolean;
   error: string | null;
   onBack: () => void;
@@ -2167,25 +2190,31 @@ function LessonView({
             </div>
           )}
 
-          <div className="lesson-actions">
-            <button
-              className={`primary-button ${completed ? "complete-button" : ""}`}
-              onClick={onComplete}
-              disabled={completed || loading}
-            >
-              {loading ? (
-                "Saving..."
-              ) : completed ? (
-                <>
-                  <Check size={16} /> Lesson completed
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 size={16} /> Mark lesson complete
-                </>
-              )}
-            </button>
-          </div>
+          {canComplete ? (
+            <div className="lesson-actions">
+              <button
+                className={`primary-button ${completed ? "complete-button" : ""}`}
+                onClick={onComplete}
+                disabled={completed || loading}
+              >
+                {loading ? (
+                  "Saving..."
+                ) : completed ? (
+                  <>
+                    <Check size={16} /> Lesson completed
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 size={16} /> Mark lesson complete
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            <p className="muted-copy">
+              Preview mode: lesson progress is not recorded for administrator or trainer previews.
+            </p>
+          )}
         </article>
 
         <aside className="panel lesson-sidebar">
