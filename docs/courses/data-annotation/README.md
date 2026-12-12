@@ -182,3 +182,4 @@ Course content is version-controlled alongside the GeekHub Skills Lab platform. 
 92. [Module 10, Lesson 06: Building a Professional Data Annotation Portfolio](module-10-professional-projects-portfolio-and-career-readiness/lesson-06-building-a-professional-data-annotation-portfolio.md)
 93. [Module 10, Lesson 07: Case Studies, Work Samples and Technical Presentation](module-10-professional-projects-portfolio-and-career-readiness/lesson-07-case-studies-work-samples-and-technical-presentation.md)
 94. [Module 10, Lesson 08: Career Readiness, Applications and Assessment Tasks](module-10-professional-projects-portfolio-and-career-readiness/lesson-08-career-readiness-applications-and-assessment-tasks.md)
+95. [Module 10, Lesson 09: Freelance and Remote Work Practices, Client Communication and Professional Ethics](module-10-professional-projects-portfolio-and-career-readiness/lesson-09-freelance-and-remote-work-practices-client-communication-and-professional-ethics.md)
