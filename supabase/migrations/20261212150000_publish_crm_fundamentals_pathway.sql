@@ -23,9 +23,9 @@ BEGIN
     'crm-fundamentals-sales-support',
     'A six-lesson professional learning pathway covering CRM foundations, HubSpot records, opportunity management, reliable CRM data, reporting and accountable professional client delivery.',
     'SHARED'::public.learning_pathway_type,
-    'PUBLISHED'::public.learning_pathway_status,
+    'DRAFT'::public.learning_pathway_status,
     '5ca2741f-9a7f-4594-b683-6ffe636c7408'::uuid,
-    now()
+    NULL
   )
   ON CONFLICT (slug) DO NOTHING;
 
@@ -1587,6 +1587,12 @@ The capstone is the bridge from course completion to credible evidence of capabi
       true
     )
   ON CONFLICT (module_id, position) DO NOTHING;
+
+  -- Publish only after the complete module and all six lessons exist.
+  UPDATE public.learning_pathways
+  SET status = 'PUBLISHED'::public.learning_pathway_status
+  WHERE id = v_pathway_id
+    AND status = 'DRAFT'::public.learning_pathway_status;
 END;
 $crm_pathway$;
 
