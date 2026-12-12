@@ -2684,7 +2684,7 @@ function FormalAssessmentPanel() {
                   <p>{aiMarkingMessage}</p>
                 </div>
               )}
-              {attempt.status === "SUBMITTED" && (
+              {(attempt.status === "SUBMITTED" || attempt.status === "AWAITING_REVIEW") && (
                 <button className="secondary-button" disabled={working} onClick={() => void retryAiMarking()}>
                   {working ? "Retrying…" : "Retry AI marking"}
                 </button>
