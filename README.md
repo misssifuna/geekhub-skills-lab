@@ -10,9 +10,14 @@
 | API service | [Render](https://geekhub-skills-lab.onrender.com) |
 | API health endpoint | [Health check](https://geekhub-skills-lab.onrender.com/api/health) |
 | Deployment configuration and known issues | [Deployment guide](./DEPLOYMENT.md) |
+| Contribution and AI-assistance disclosure | [Contributions](./CONTRIBUTIONS.md) |
+| Application screenshots | [Screenshots and visual evidence](./docs/screenshots/README.md) |
+| Frontend automated tests | [Client test files](./client/src/lib/) |
+| API unit tests | [API source and unit tests](./api/src/) |
+| API end-to-end tests | [API e2e tests](./api/test/) |
+| Continuous integration workflow | [GitHub Actions CI](./.github/workflows/ci.yml) |
 | Implementation status and database migration reconciliation | [Implementation status](./docs/implementation-status-and-migration-reconciliation.md) |
 | Stage 6–7 assessment architecture | [Architecture](./docs/stage-6-7-architecture.md) |
-| Screenshot evidence | [Screenshots folder](./docs/screenshots/README.md) |
 
 **Review note:** the frontend is deployed, but hosted Supabase sign-in on the current Preview deployment remains unverified. The NestJS API is a separately deployed foundation, not yet the application middle tier for learner workflows. The live API health check does not establish that every application workflow is production-ready.
 
@@ -77,7 +82,7 @@ The repository contains working application code alongside features that remain 
 | Assignment administration | Interface sections are present; assignment templates, allocations, and live operational metrics are not yet connected |
 | Trainer feedback and competency review | Part of the planned learning workflow; end-to-end review, scoring, and approval workflows require further completion and verification |
 | NestJS API | Deployed foundation with `GET /api` and `GET /api/health`; product workflows are not yet integrated into the API |
-| Automated tests | API unit and e2e test foundations exist; comprehensive coverage for critical learning, access-control, and competency workflows remains outstanding |
+| Automated tests | Frontend and API unit test suites exist, with an API e2e test foundation; comprehensive coverage for critical learning, access-control, and competency workflows remains outstanding |
 
 **Deployment status:** The frontend is deployed on Cloudflare Pages and the API is deployed on Render. The deployed Preview frontend has required Supabase Auth environment-configuration correction, and successful live sign-in has not yet been verified. The API health endpoint is independently reachable. Deployment availability should not be interpreted as proof that every learner or administrative workflow is production-ready.
 
@@ -120,7 +125,7 @@ geekhub-skills-lab/
 │   ├── src/
 │   │   ├── components/      # Authentication, onboarding and admin components
 │   │   ├── contexts/        # Authentication and member context
-│   │   └── lib/             # Supabase client and learning data operations
+│   │   └── lib/             # Supabase client, learning operations and tests
 │   ├── .env.example         # Frontend environment variable template
 │   └── package.json
 ├── supabase/
@@ -130,10 +135,10 @@ geekhub-skills-lab/
 ├── docs/
 │   ├── courses/
 │   │   └── data-annotation/ # Ten-module source curriculum (96 lesson files)
-│   ├── screenshots/         # Genuine application screenshots (capture pending)
+│   ├── screenshots/         # Six genuine application screenshots and index
 │   └── *.md                 # Architecture, implementation and deployment records
-├── supabase/
-│   └── migrations/          # Versioned database migrations
+├── CONTRIBUTIONS.md
+├── DEPLOYMENT.md
 └── README.md
 ```
 
@@ -223,6 +228,7 @@ Run frontend commands from `client/`:
 | `npm run build` | Run TypeScript project builds and create the production frontend bundle |
 | `npm run typecheck` | Run TypeScript checks |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run frontend unit tests |
 
 Run API commands from `api/`:
 
@@ -234,7 +240,9 @@ Run API commands from `api/`:
 | `npm run test:e2e` | Run API end-to-end tests |
 | `npm run test:cov` | Run API tests with coverage |
 
-The existing API tests exercise the health-controller response contract and the prefixed routes (`/api` and `/api/health`). These tests protect the API foundation; they do not yet provide comprehensive coverage of the highest-risk product rules. The NestJS API does not currently implement the client-side authentication, role administration, enrolment, lesson-progress, or competency-review workflows, so those behaviours should not be described as API-tested. Focused tests should be added as those rules are implemented behind testable application boundaries.
+The existing API tests exercise the health-controller response contract and the prefixed routes (`/api` and `/api/health`). These tests protect the API foundation; they do not yet provide comprehensive coverage of the highest-risk product rules. The NestJS API does not currently implement the client-side authentication, role administration, enrolment, lesson-progress, or competency-review workflows, so those behaviours should not be described as API-tested.
+
+**CI scope:** The current [GitHub Actions workflow](./.github/workflows/ci.yml) runs frontend linting, tests, type checking, and build, plus API linting, unit tests, and build. It does not currently run the API end-to-end test command. The e2e test location and local command are provided above so reviewers can inspect and run that suite separately.
 
 ## Deployed services
 
@@ -248,7 +256,27 @@ The API health endpoint confirms that the API process is reachable; it does not 
 
 ## Screenshots
 
-**Evidence status:** no genuine application screenshot files have been committed yet. The folder currently contains capture guidance only; no placeholder or generated image is presented as application evidence. Once captured from the real application, selected screenshots should be embedded here with descriptive alt text. Do not include screenshots containing passwords, access tokens, private learner information, or other secrets.
+The following genuine application screenshots are committed in [docs/screenshots](./docs/screenshots/README.md). They provide visual evidence of the current prototype interfaces; they do not imply that every displayed workflow is fully integrated or production-ready.
+
+### Member dashboard
+![GeekHub Skills Lab member dashboard](./docs/screenshots/member-dashboard.PNG)
+
+### Learning pathways
+![GeekHub Skills Lab learning pathways](./docs/screenshots/learning-pathways.PNG)
+
+### Lesson experience
+![GeekHub Skills Lab lesson experience](./docs/screenshots/lesson-experience.PNG)
+
+### Assessment interface
+![GeekHub Skills Lab assessment interface](./docs/screenshots/assessment-interface.PNG)
+
+### Feedback and review
+![GeekHub Skills Lab feedback and review interface](./docs/screenshots/feedback-review.PNG)
+
+### Badges and achievements
+![GeekHub Skills Lab badges and achievements interface](./docs/screenshots/badges-achievements.PNG)
+
+Screenshots must not contain passwords, access tokens, private learner information, or other secrets. The screenshot index provides the complete set of visual evidence.
 
 ## Security and development practices
 
