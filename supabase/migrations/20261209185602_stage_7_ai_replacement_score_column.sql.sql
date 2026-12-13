@@ -1,0 +1,3 @@
+-- Historical live migration version retained for Supabase history alignment.
+-- The replacement_points column is created by 20261209190037_stage_7_trainer_ai_finalisation_complete.sql.
+-- Intentionally no-op on a clean database; the consolidated migration applies the complete final state.

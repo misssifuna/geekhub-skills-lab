@@ -39,6 +39,7 @@ import { useAuth } from "./contexts/AuthContext";
 import OnboardingScreen from "./components/OnboardingScreen";
 import MemberManagement from "./components/MemberManagement";
 import AssignmentManagement from "./components/AssignmentManagement";
+import AiReviewWorkspace from "./components/AiReviewWorkspace";
 import {
   completeLearningLesson,
   fetchLearningAdministrationOverview,
@@ -49,6 +50,7 @@ import {
   type LearningOverview,
 } from "./lib/learning";
 import { supabase } from "./lib/supabase";
+import { requestAiMarking } from "./lib/ai-marking";
 import { SupabaseLearnerAssessmentRepository } from "./lib/supabase-learner-assessment-repository";
 import type {
   AssessmentQuestionDefinition,
@@ -60,6 +62,7 @@ type View =
   | "Member Management"
   | "Assignment Management"
   | "Learning Administration"
+  | "AI Review"
   | "My Workspace"
   | "Learning & Competencies"
   | "Sales Support"
@@ -356,12 +359,26 @@ function App() {
     { label: "Member Management", icon: Users },
     { label: "My Workspace", icon: LayoutDashboard },
     { label: "Learning & Competencies", icon: BookOpen },
+    { label: "AI Review", icon: ShieldCheck },
     { label: "Feedback", icon: ClipboardCheck },
     { label: "Badges", icon: Award },
     { label: "Upwork", icon: BriefcaseBusiness },
   ];
 
-  const nav = profile?.role === "ADMIN" ? adminNav : learnerNav;
+  const trainerNav: { label: View; icon: typeof LayoutDashboard }[] = [
+    { label: "My Workspace", icon: LayoutDashboard },
+    { label: "AI Review", icon: ShieldCheck },
+    { label: "Learning & Competencies", icon: BookOpen },
+    { label: "Feedback", icon: ClipboardCheck },
+    { label: "Badges", icon: Award },
+    { label: "Upwork", icon: BriefcaseBusiness },
+  ];
+
+  const nav = profile?.role === "ADMIN"
+    ? adminNav
+    : profile?.role === "TRAINER"
+      ? trainerNav
+      : learnerNav;
 
   const openLearningLesson = async (lesson: LearningLesson) => {
     setLessonActionLoading(true);
@@ -514,7 +531,7 @@ function App() {
           </div>
         </div>
         <div className="workspace-label">
-          {profile.role === "ADMIN" ? "ADMINISTRATION" : "LEARNING WORKSPACE"}
+          {profile.role === "ADMIN" ? "ADMINISTRATION" : profile.role === "TRAINER" ? "TRAINER WORKSPACE" : "LEARNING WORKSPACE"}
         </div>
         <nav className="main-nav" aria-label="Main navigation">
           {nav.map(({ label, icon: Icon }) => (
@@ -881,6 +898,10 @@ function App() {
                   />
                 )}
 
+              {activeView === "AI Review" && (profile?.role === "ADMIN" || profile?.role === "TRAINER") && (
+                <AiReviewWorkspace isAdmin={profile.role === "ADMIN"} onBack={() => changeView(profile.role === "ADMIN" ? "Admin Dashboard" : "My Workspace")} />
+              )}
+
               {activeView === "Learning & Competencies" && (
                 <Overview
                   learningOverview={learningOverview}
@@ -924,6 +945,7 @@ function App() {
                   <BackToSalesSupport
                     onBack={() => changeView("Sales Support")}
                   />
+                  <FormalAssessmentPanel />
                   <LearningView
                     learningOverview={learningOverview}
                     loading={learningLoading}
@@ -2202,7 +2224,6 @@ function AssessmentView({
 }) {
   return (
     <>
-      <FormalAssessmentPanel />
       <div className="assessment-intro panel">
         <div className="assessment-icon">
           <ClipboardCheck size={22} />
@@ -2300,6 +2321,9 @@ function FormalAssessmentPanel() {
   const [available, setAvailable] = useState<
     Awaited<ReturnType<typeof repository.listAvailableAssessments>>
   >([]);
+  const [attemptsByAssessment, setAttemptsByAssessment] = useState<
+    Record<string, Awaited<ReturnType<typeof repository.listAttempts>>>
+  >({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<
     Awaited<ReturnType<typeof repository.getLearnerAssessment>>
@@ -2313,13 +2337,25 @@ function FormalAssessmentPanel() {
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiMarkingState, setAiMarkingState] = useState<"IDLE" | "RUNNING" | "COMPLETED" | "NOT_REQUIRED" | "FAILED">("IDLE");
+  const [aiMarkingMessage, setAiMarkingMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void repository
       .listAvailableAssessments()
-      .then((items) => {
-        if (!cancelled) setAvailable(items);
+      .then(async (items) => {
+        if (cancelled) return;
+        setAvailable(items);
+        const histories = await Promise.all(
+          items.map(async (item) => [
+            item.id,
+            await repository.listAttempts(item.id),
+          ] as const),
+        );
+        if (!cancelled) {
+          setAttemptsByAssessment(Object.fromEntries(histories));
+        }
       })
       .catch((loadError: unknown) => {
         if (!cancelled) {
@@ -2338,14 +2374,48 @@ function FormalAssessmentPanel() {
     };
   }, [repository]);
 
+  const openExistingAttempt = async (assessmentId: string, attemptId: string) => {
+    setWorking(true);
+    setError(null);
+    try {
+      const [existingAttempt, content] = await Promise.all([
+        repository.getAttempt(attemptId),
+        repository.getLearnerAssessment(assessmentId),
+      ]);
+      if (!existingAttempt || existingAttempt.assessmentKind !== "FORMAL_EXAM") {
+        throw new Error("This assessment attempt is unavailable.");
+      }
+      if (!content || content.version.id !== existingAttempt.assessmentVersionId) {
+        throw new Error("The original published assessment version is unavailable.");
+      }
+      const saved = await repository.getResponses(existingAttempt.id);
+      setSelectedId(assessmentId);
+      setAssessment(content);
+      setAttempt(existingAttempt);
+      setResponses(
+        Object.fromEntries(saved.map((item) => [item.questionId, item.response])),
+      );
+      setAiMarkingState("IDLE");
+      setAiMarkingMessage(null);
+    } catch (openError) {
+      setError(
+        openError instanceof Error
+          ? openError.message
+          : "Could not reopen this assessment attempt.",
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const openAttempt = async (assessmentId: string) => {
     setWorking(true);
     setError(null);
     try {
       const nextAttempt = await repository.startAttempt(assessmentId);
       const content = await repository.getLearnerAssessment(assessmentId);
-      if (!content) {
-        throw new Error("The published assessment content is no longer available.");
+      if (!content || content.version.id !== nextAttempt.assessmentVersionId) {
+        throw new Error("The published assessment version could not be confirmed.");
       }
       const saved = await repository.getResponses(nextAttempt.id);
       setSelectedId(assessmentId);
@@ -2354,6 +2424,13 @@ function FormalAssessmentPanel() {
       setResponses(
         Object.fromEntries(saved.map((item) => [item.questionId, item.response])),
       );
+      setAttemptsByAssessment((current) => ({
+        ...current,
+        [assessmentId]: [
+          ...(current[assessmentId] ?? []).filter((item) => item.id !== nextAttempt.id),
+          nextAttempt,
+        ].sort((a, b) => b.attemptNumber - a.attemptNumber),
+      }));
     } catch (openError) {
       setError(
         openError instanceof Error
@@ -2405,13 +2482,42 @@ function FormalAssessmentPanel() {
     }
   };
 
+  const runAiMarking = async (attemptId: string) => {
+    setAiMarkingState("RUNNING");
+    setAiMarkingMessage("Your submission is saved. The AI assessor is reviewing the written responses…");
+    try {
+      const result = await requestAiMarking(attemptId);
+      if (result.status === "NOT_REQUIRED") {
+        setAiMarkingState("NOT_REQUIRED");
+        setAiMarkingMessage(result.message);
+        return;
+      }
+      const refreshedAttempt = await repository.getAttempt(attemptId);
+      if (refreshedAttempt) setAttempt(refreshedAttempt);
+      setAiMarkingState("COMPLETED");
+      setAiMarkingMessage("AI marking suggestions are ready. Your trainer must review and approve them before a result can be released.");
+    } catch (markingError) {
+      const refreshedAttempt = await repository.getAttempt(attemptId).catch(() => null);
+      if (refreshedAttempt) setAttempt(refreshedAttempt);
+      setAiMarkingState("FAILED");
+      setAiMarkingMessage(
+        markingError instanceof Error
+          ? markingError.message
+          : "AI marking could not be completed. Your submission is safe; you can retry.",
+      );
+    }
+  };
+
   const submitAttempt = async () => {
     setWorking(true);
     setError(null);
+    setAiMarkingState("IDLE");
+    setAiMarkingMessage(null);
     try {
       await saveAllResponses();
       const updated = await repository.submitAttempt(attempt!.id);
       setAttempt(updated);
+      await runAiMarking(updated.id);
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -2421,6 +2527,13 @@ function FormalAssessmentPanel() {
     } finally {
       setWorking(false);
     }
+  };
+
+  const retryAiMarking = async () => {
+    if (!attempt) return;
+    setWorking(true);
+    await runAiMarking(attempt.id);
+    setWorking(false);
   };
 
   if (loading) {
@@ -2474,14 +2587,40 @@ function FormalAssessmentPanel() {
               </div>
               <h3>{item.title}</h3>
               <p>{item.description || item.instructions || "Published assessment"}</p>
-              <button
-                className="primary-button"
-                disabled={working || item.kind !== "FORMAL_EXAM"}
-                onClick={() => void openAttempt(item.id)}
-              >
-                {item.kind === "FORMAL_EXAM" ? "Start examination" : "Practical workflow coming next"}
-                {item.kind === "FORMAL_EXAM" && <ArrowRight size={15} />}
-              </button>
+              {(attemptsByAssessment[item.id] ?? []).map((historyItem) => (
+                <div className="explanation" key={historyItem.id}>
+                  <strong>
+                    Attempt {historyItem.attemptNumber} · {historyItem.status.replaceAll("_", " ")}
+                  </strong>
+                  <p>
+                    {historyItem.status === "IN_PROGRESS"
+                      ? "You have an unfinished attempt. Resume it to continue your saved answers."
+                      : "Your submitted answers remain available for review."}
+                  </p>
+                  <button
+                    className="secondary-button"
+                    disabled={working}
+                    onClick={() => void openExistingAttempt(item.id, historyItem.id)}
+                  >
+                    {historyItem.status === "IN_PROGRESS" ? "Resume attempt" : "View submitted attempt"}
+                  </button>
+                </div>
+              ))}
+              {(attemptsByAssessment[item.id] ?? []).length === 0 ? (
+                <button
+                  className="primary-button"
+                  disabled={working || item.kind !== "FORMAL_EXAM"}
+                  onClick={() => void openAttempt(item.id)}
+                >
+                  {item.kind === "FORMAL_EXAM" ? "Start examination" : "Practical workflow coming next"}
+                  {item.kind === "FORMAL_EXAM" && <ArrowRight size={15} />}
+                </button>
+              ) : (
+                <p className="muted">
+                  A new attempt is unavailable until the existing result has been
+                  released and the assessment's attempt policy permits another sitting.
+                </p>
+              )}
             </article>
           ))
         )
@@ -2527,9 +2666,29 @@ function FormalAssessmentPanel() {
             <div className="panel">
               <strong>Submission recorded.</strong>
               <p>
-                Your attempt has been submitted. Any marking and result release
-                will follow the trainer review workflow.
+                Your answers have been submitted securely. AI suggestions are not final grades; a trainer must approve them before your result is released.
               </p>
+              {aiMarkingMessage && (
+                <div className="explanation" role="status" aria-live="polite">
+                  <strong>
+                    {aiMarkingState === "RUNNING"
+                      ? "AI marking in progress"
+                      : aiMarkingState === "COMPLETED"
+                        ? "Awaiting trainer approval"
+                        : aiMarkingState === "NOT_REQUIRED"
+                          ? "No AI marking needed"
+                          : aiMarkingState === "FAILED"
+                            ? "AI marking needs attention"
+                            : "Submission saved"}
+                  </strong>
+                  <p>{aiMarkingMessage}</p>
+                </div>
+              )}
+              {(attempt.status === "SUBMITTED" || attempt.status === "AWAITING_REVIEW") && (
+                <button className="secondary-button" disabled={working} onClick={() => void retryAiMarking()}>
+                  {working ? "Retrying…" : "Retry AI marking"}
+                </button>
+              )}
               <button
                 className="secondary-button"
                 onClick={() => {
@@ -2538,6 +2697,8 @@ function FormalAssessmentPanel() {
                   setAttempt(null);
                   setResponses({});
                   setError(null);
+                  setAiMarkingState("IDLE");
+                  setAiMarkingMessage(null);
                 }}
               >
                 Back to assessments

@@ -1369,3 +1369,45 @@
     grid-column: 2;
   }
 }
+
+
+/* AI trainer review workspace */
+.ai-review-card .form-group,
+.form-group {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+}
+.form-group label {
+  color: #33465b;
+  font-size: 13px;
+  font-weight: 650;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  border: 1px solid #dfe6ea;
+  border-radius: 8px;
+  padding: 11px 12px;
+  color: #26384a;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.form-group textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: 3px solid #72c9c2;
+  outline-offset: 1px;
+  border-color: #0f9e9a;
+}
+.error-message {
+  color: #a32626;
+  background: #fff4f2;
+  border: 1px solid #f0c7c2;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
