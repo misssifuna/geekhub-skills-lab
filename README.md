@@ -2,6 +2,20 @@
 
 **An internal digital learning library and competency-development platform for GeekHub Solutions.**
 
+## Reviewer quick links
+
+| What to inspect | Link |
+|---|---|
+| Live learner application | [Cloudflare Pages](https://geekhub-skills-lab.pages.dev/) |
+| API service | [Render](https://geekhub-skills-lab.onrender.com) |
+| API health endpoint | [Health check](https://geekhub-skills-lab.onrender.com/api/health) |
+| Deployment configuration and known issues | [Deployment guide](./DEPLOYMENT.md) |
+| Implementation status and database migration reconciliation | [Implementation status](./docs/implementation-status-and-migration-reconciliation.md) |
+| Stage 6–7 assessment architecture | [Architecture](./docs/stage-6-7-architecture.md) |
+| Screenshot evidence | [Screenshots folder](./docs/screenshots/README.md) |
+
+**Review note:** the frontend is deployed, but hosted Supabase sign-in on the current Preview deployment remains unverified. The NestJS API is a separately deployed foundation, not yet the application middle tier for learner workflows. The live API health check does not establish that every application workflow is production-ready.
+
 GeekHub Skills Lab gives GeekHub team members a structured environment to learn, practise, demonstrate, and progressively develop the skills required for their roles. It connects professional learning with the practical capabilities needed to deliver GeekHub's services and participate effectively in the remote-work industry.
 
 The platform begins with **CRM Fundamentals and Sales Support** and is designed to grow into a wider learning library covering operational, digital, and technical disciplines.
@@ -21,7 +35,7 @@ It brings together:
 
 The platform is primarily intended for **GeekHub's internal team development**. Its wider industry orientation is deliberate: team members should build marketable skills that are useful in real remote-work roles and in the services GeekHub delivers.
 
-The first learning collection focuses on **CRM Fundamentals and Sales Support**. Future collections may cover virtual assistance, market research, data annotation and AI data operations, cloud and Azure fundamentals, software engineering, and other role-specific capabilities.
+The first published learning pathway is **CRM Fundamentals and Sales Support**. The repository also contains the source curriculum for **Professional Data Annotation and AI Data Operations**: ten modules and 96 lesson files. That curriculum is maintained as version-controlled course content; it should not be mistaken for a second pathway already published in the live learner application.
 
 ## Inspiration and development journey
 
@@ -114,7 +128,12 @@ geekhub-skills-lab/
 │   ├── config.toml
 │   └── seed.sql
 ├── docs/
-│   └── screenshots/         # Project screenshot guidance and evidence
+│   ├── courses/
+│   │   └── data-annotation/ # Ten-module source curriculum (96 lesson files)
+│   ├── screenshots/         # Genuine application screenshots (capture pending)
+│   └── *.md                 # Architecture, implementation and deployment records
+├── supabase/
+│   └── migrations/          # Versioned database migrations
 └── README.md
 ```
 
@@ -229,7 +248,7 @@ The API health endpoint confirms that the API process is reachable; it does not 
 
 ## Screenshots
 
-The `docs/screenshots/` directory contains guidance for adding genuine application screenshots. Selected screenshots should be embedded here as they are added to the repository, with descriptive alt text. Do not include screenshots containing passwords, access tokens, private learner information, or other secrets.
+**Evidence status:** no genuine application screenshot files have been committed yet. The folder currently contains capture guidance only; no placeholder or generated image is presented as application evidence. Once captured from the real application, selected screenshots should be embedded here with descriptive alt text. Do not include screenshots containing passwords, access tokens, private learner information, or other secrets.
 
 ## Security and development practices
 
