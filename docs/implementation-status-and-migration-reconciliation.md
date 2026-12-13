@@ -108,7 +108,15 @@ A read-only privilege check found that neither `anon` nor `authenticated` has sc
 
 RLS being disabled is still a defence-in-depth concern. Before enabling it, inspect table ownership and the ownership/security properties of the SECURITY DEFINER functions that use these tables. Do not enable RLS blindly: first establish whether trusted internal functions rely on owner privileges or other execution paths.
 
-No RLS, grants, functions or table definitions were changed during this review.
+The follow-up read-only inspection confirmed that all five tables are owned by `postgres`, have no direct client-role grants, and are in a schema for which `anon`, `authenticated` and `service_role` lack USAGE. The relevant private helper functions and public workflow functions are owned by `postgres`, use `SECURITY DEFINER`, set an empty search path, and have restricted EXECUTE ACLs. Their privileged execution model relies on the existing `postgres` owner context, which has `BYPASSRLS`.
+
+A forward-only migration has now been added to the feature branch:
+
+`20261213200000_enable_rls_on_private_assessment_operations.sql`
+
+It enables RLS on the five private tables and adds explanatory table comments. It creates no client policies and changes no grants, function ownership or function definitions. Since the trusted functions run as the table owner, the proposed RLS setting is intended to preserve their existing execution path while adding a default-deny layer to any future direct access.
+
+**This migration is prepared in Git only. It has not been applied to Supabase.** The assessment and AI workflow regression checks still need to be run in a safe test environment before deployment.
 
 ## 8. Migration filename hygiene
 
