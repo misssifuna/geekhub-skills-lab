@@ -190,6 +190,10 @@ The repository contains versioned SQL migrations under `supabase/migrations/` an
 
 Review migrations before applying them to a Supabase project. Apply them using the Supabase CLI or the project's approved database deployment process. Check the hosted database's migration state independently; the presence of migration files in Git does not prove that they have been applied to a remote project.
 
+## Implementation status and migration history
+
+The current implementation findings, hosted Supabase migration-history comparison, known version mismatches, and release boundaries are recorded in [Implementation Status and Migration Reconciliation](./docs/implementation-status-and-migration-reconciliation.md). Review that report before attempting to apply or reconcile hosted database migrations. Do not infer that a migration file is pending or applied from its presence in Git alone.
+
 ## Useful development commands
 
 Run frontend commands from `client/`:
