@@ -132,4 +132,4 @@ This review and report did not:
 - Update `main` or rebase the feature branch onto another branch.
 - Change Cloudflare Pages, Render or other production configuration.
 
-The two known local/remote migration timestamp discrepancies have been reconciled on the feature branch. The remaining work is a separate security review of the private-schema function ownership and RLS design, Stage 6/7 documentation clarification, and normal application regression testing. Production readiness and release approval remain separate decisions.
+The two known local/remote migration timestamp discrepancies have been reconciled on the feature branch. The private-schema ownership and privilege review is documented above. A dedicated regression checklist is available at [`docs/private-assessment-rls-regression-checklist.md`](./private-assessment-rls-regression-checklist.md); it covers migration-level checks, direct-access denial, trusted assessment and AI workflows, negative cases, and release evidence. These tests have not yet been run against an isolated test database. Production readiness and release approval remain separate decisions.
